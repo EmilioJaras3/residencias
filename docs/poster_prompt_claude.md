@@ -72,12 +72,14 @@ Frente a la situación identificada, aporta una fuente única de verdad con proy
 
 ## Metodología
 
+**Nota de estilo:** No usar lenguaje de comandos o código en el póster. En lugar de "fn_crear_asignacion bloquea el proyecto (FOR UPDATE)", escribir: "La creación de una asignación bloquea el proyecto para validar estudiante activo, proyecto abierto, asignación única y cupo disponible, con errores de dominio RR001 a RR004."
+
 Proceso de diseño, desarrollo e integración:
 
 1. **Modelado (F2):** modelo común con identidad tipada; modelos relacional, documental y de grafo; diccionario de datos y reglas de dominio RD-01 a RD-14.
 2. **Arquitectura (F3):** capas (UI -> API -> servicios -> repositorios -> motores), ownership por motor, outbox transaccional, contrato de estados por fuente. Stack: FastAPI, Vue 3, PostgreSQL, MongoDB, Neo4j.
 3. **Bases (F4):** DDL con restricciones e índices; validadores $jsonSchema; restricción de identidad en Neo4j; semilla determinista con UUIDs compartidos; bootstrap idempotente (scripts/bootstrap.py) y verificación cruzada (scripts/check_consistency.py).
-4. **Primitiva transaccional:** fn_crear_asignacion con SELECT ... FOR UPDATE sobre el proyecto, validación de estudiante ACTIVO, proyecto ABIERTO, máximo una asignación ACTIVA y conteo de cupo.
+4. **Primitiva transaccional:** funcion de creacion de asignacion que bloquea el proyecto, valida estudiante activo, proyecto abierto, asignacion unica y cupo disponible, con errores de dominio RR001 a RR004.
 5. **Backend (F6):** repositorios por motor, servicios, routers REST, autenticación Argon2id, sesiones, CSRF, RBAC, outbox (list, run, diff, reconcile), health.
 6. **Frontend (F6):** Vue 3 + TypeScript + Vite, vistas por rol, fondo 3D (Three.js), scrollytelling (GSAP ScrollTrigger), glassmorphism.
 7. **Pruebas (F7):** 56 casos (base, API, E2E Playwright, unitarios), catálogos, simulación de falla parcial, rendimiento.
