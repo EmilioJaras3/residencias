@@ -9,9 +9,9 @@ __pycache__/
 .venv/
 venv/
 
-# Test and editor artifacts
-.pytest_cache/
-.coverage
-htmlcov/
-.vscode/
-.idea/
+# Frontend artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Logs
+*.log

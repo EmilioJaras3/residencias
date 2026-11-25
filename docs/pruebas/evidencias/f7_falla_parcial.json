@@ -1,0 +1,25 @@
+{
+  "project_id": "0a6f9fdb-c8b0-44a9-a8a2-c37a21731888",
+  "diff_antes": {
+    "missing_in_derived": [
+      {
+        "source": "neo4j",
+        "entity": "engine",
+        "id": "neo4j",
+        "issue": "motor no disponible"
+      }
+    ],
+    "extra_in_derived": [],
+    "ok": false,
+    "neo4j_available": false,
+    "mongo_available": true
+  },
+  "diff_despues": {
+    "missing_in_derived": [],
+    "extra_in_derived": [],
+    "ok": true,
+    "neo4j_available": true,
+    "mongo_available": true
+  },
+  "repaired": 1
+}

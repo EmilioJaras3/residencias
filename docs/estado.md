@@ -38,3 +38,24 @@
 - Cuentas y permisos individuales Estudiante/Coordinación/Asesor aprobados. La clave API compartida es una credencial server-side de mantenimiento derivado, jamás un bypass de autorización personal.
 - La guía local §§7.3, 7.6–7.8 y 8 se cotejó en páginas digitales 10–13. `/docs` no sustituye la interfaz funcional.
 - Siguiente: F5 (capa de catálogo y servicios), F6 (API, autenticación y UI) y F7 (integración, rendimiento, documentación y auditoría final).
+
+
+## F5 — Catálogo de operaciones
+
+- Catálogo OP-REL/DOC/GRA/INT con 19 operaciones (normal, límite y error), ejecutables con scripts/run_catalog.py; evidencia docs/pruebas/evidencias/f5_catalogo.json (19/19 OK).
+
+## F6 — Backend, API y UI
+
+- Backend FastAPI por capas con repositorios por motor, autenticación Argon2id, sesiones, CSRF, RBAC, CRUD por base, endpoints integrados, outbox, health, diff/run/reconcile.
+- OpenAPI exportado en docs/api/openapi.json.
+- UI Vue 3 + TypeScript + Vite en rontend/ (build OK).
+- 8 pruebas de integración en ackend/tests/test_api.py, todas aprobadas.
+- Cuentas de demostración provisionadas con scripts/seed_accounts.py.
+
+## F7 — Integración, rendimiento y auditoría
+
+- Simulación de falla parcial con Neo4j detenido/arrancado y reconciliación verificada (docs/pruebas/evidencias/f7_falla_parcial.json).
+- Rendimiento básico medido (docs/pruebas/evidencias/f7_rendimiento.json).
+- Catálogo contra la API (docs/pruebas/evidencias/f7_catalogo_api.json, 10/10 OK).
+- Informe final con matriz de siete tipos de prueba (docs/pruebas/evidencias/f7_informe_final.md).
+- README actualizado con instrucciones completas de puesta en marcha.

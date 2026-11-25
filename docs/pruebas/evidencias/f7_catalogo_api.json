@@ -1,0 +1,102 @@
+[
+  {
+    "code": "API-01",
+    "name": "health",
+    "method": "GET",
+    "path": "/api/health",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 19.55,
+    "detail": "OK"
+  },
+  {
+    "code": "API-02",
+    "name": "listar estudiantes",
+    "method": "GET",
+    "path": "/api/students",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 10.78,
+    "detail": "OK"
+  },
+  {
+    "code": "API-03",
+    "name": "listar proyectos",
+    "method": "GET",
+    "path": "/api/projects",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 32.0,
+    "detail": "OK"
+  },
+  {
+    "code": "API-04",
+    "name": "leer estudiante existente",
+    "method": "GET",
+    "path": "/api/students/10000000-0000-4000-8000-000000000201",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 10.71,
+    "detail": "OK"
+  },
+  {
+    "code": "API-05",
+    "name": "recomendación",
+    "method": "GET",
+    "path": "/api/graph/recommendations/10000000-0000-4000-8000-000000000202",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 57.68,
+    "detail": "OK"
+  },
+  {
+    "code": "API-06",
+    "name": "ruta de contacto",
+    "method": "GET",
+    "path": "/api/graph/contact-route?student_id=10000000-0000-4000-8000-000000000202&company_id=10000000-0000-4000-8000-000000000402",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 26.22,
+    "detail": "OK"
+  },
+  {
+    "code": "API-07",
+    "name": "expediente",
+    "method": "GET",
+    "path": "/api/expedientes/10000000-0000-4000-8000-000000000701",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 18.27,
+    "detail": "OK"
+  },
+  {
+    "code": "API-08",
+    "name": "diff outbox",
+    "method": "GET",
+    "path": "/api/outbox/diff",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 43.13,
+    "detail": "OK"
+  },
+  {
+    "code": "API-09",
+    "name": "run outbox",
+    "method": "POST",
+    "path": "/api/outbox/run",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 12.93,
+    "detail": "OK"
+  },
+  {
+    "code": "API-10",
+    "name": "reconcile",
+    "method": "POST",
+    "path": "/api/outbox/reconcile",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 95.71,
+    "detail": "OK"
+  }
+]

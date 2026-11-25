@@ -1,42 +1,83 @@
 # RedResidencias UPCH
 
-Entorno local de F0 para preparar PostgreSQL, MongoDB y Neo4j en un proyecto Docker Compose aislado. Esta fase contiene únicamente estructura y configuración: no incluye datos, modelos, API ni interfaz. El [estado y la evidencia](docs/estado.md) distinguen la configuración de las comprobaciones ejecutadas.
+Aplicación web para gestionar residencias profesionales y servicio social. Una sola aplicación conectada por API a tres repositorios especializados: PostgreSQL (fuente de verdad), MongoDB (expedientes y rúbricas) y Neo4j (competencias y contactos).
 
-## Inicio local en Windows PowerShell
+## Requisitos
 
-1. Si todavía no existe `.env`, copie el archivo de ejemplo y reemplace los tres marcadores por contraseñas locales distintas. No sobrescriba un `.env` que ya corresponde a volúmenes inicializados:
+- Docker Desktop con las imágenes ya disponibles (PostgreSQL 16, MongoDB 8, Neo4j 2026.10).
+- Python 3.13 y Node 24 (o superiores compatibles).
+- Un archivo `.env` basado en `.env.example` con contraseñas locales.
 
-   ```powershell
-   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-   notepad .env
-   ```
+## Puesta en marcha
 
-2. Con Docker Desktop local, valide y levante solo este proyecto, sin compilación ni descargas:
+```powershell
+# 1. Entorno
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Edite .env y reemplace los marcadores por contraseñas locales.
 
-   ```powershell
-   docker compose config --quiet
-   docker compose up -d --no-build --pull never --wait --wait-timeout 180
-   docker compose ps
-   ```
+# 2. Motores
+docker compose up -d --wait
 
-   `pull_policy: never` impide que Compose descargue una imagen ausente; cada servicio usa una referencia fijada por tag y digest. Si una imagen no está en la caché local, el inicio falla en lugar de acceder al registro.
+# 3. Python
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
-3. Cuando necesite detener los servicios sin eliminar los contenedores ni sus datos:
+# 4. Bases y cuentas
+.\.venv\Scripts\python.exe scripts\bootstrap.py
+.\.venv\Scripts\python.exe scripts\seed_accounts.py
+.\.venv\Scripts\python.exe scripts\check_consistency.py
 
-   ```powershell
-   docker compose stop
-   ```
+# 5. Backend (terminal 1)
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001
 
-## Aislamiento y credenciales
+# 6. Frontend (terminal 2)
+cd frontend
+npm install
+npm run dev
+```
 
-- Compose usa el nombre de proyecto `redresidencias-upch` y volúmenes propios para los tres motores.
-- Los puertos se publican solo en `127.0.0.1`: PostgreSQL `55433`, MongoDB `57018` y Neo4j `57688`. Se pueden cambiar con las variables del archivo `.env`.
-- Las contraseñas se requieren en `.env`; `.gitignore` excluye ese archivo. `.env.example` contiene marcadores de posición, no credenciales operativas.
-- Los healthchecks ejecutan consultas con los clientes de cada imagen y autenticación habilitada.
-- `API_PORT=8001` queda reservado en el ejemplo para una fase posterior. F0 no declara ni inicia un servicio de API.
+La interfaz queda en `http://127.0.0.1:5173` y la API en `http://127.0.0.1:8001`. La documentación OpenAPI está en `http://127.0.0.1:8001/docs` y exportada en `docs/api/openapi.json`.
 
-## Alcance y estado
+## Credenciales de demostración (solo desarrollo)
 
-F0 prepara el esqueleto y el entorno local. No crea esquemas ni lógica de negocio. Consulte [el plan](implementation_plan.md), [las tareas](task.md) y [los supuestos](docs/supuestos.md).
+Contraseña para todas las cuentas: `RedResidencias2026!` (configurable con `SEED_PASSWORD`).
 
-La guía §7.7 pide una interfaz funcional para los usuarios definidos. El encargo propone `/docs` y una colección de peticiones como demostración sin GUI propia; la guía no acredita esa equivalencia. No se inicia F1 sin aprobación explícita.
+| Usuario | Rol |
+|---|---|
+| coordinacion@redresidencias.upch | COORDINACION |
+| lucia@redresidencias.upch | ESTUDIANTE |
+| mateo@redresidencias.upch | ESTUDIANTE |
+| ana@redresidencias.upch | ESTUDIANTE |
+| asesora@redresidencias.upch | ASESOR |
+| asesor.horizonte@redresidencias.upch | ASESOR |
+| asesora.andina@redresidencias.upch | ASESOR |
+
+## Verificación
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest database backend\tests -v
+.\.venv\Scripts\python.exe scripts\run_catalog.py
+.\.venv\Scripts\python.exe scripts\run_catalog_api.py
+```
+
+Resultado esperado: `46 passed` en pytest, `19/19` en el catálogo directo y `10/10` en el catálogo contra la API.
+
+## Estructura
+
+- `database/`: DDL, semilla, validadores, restricciones, consultas y pruebas por motor.
+- `backend/`: API FastAPI por capas (repos, services, routers), autenticación, outbox, diff/run/reconcile.
+- `frontend/`: UI Vue 3 + TypeScript + Vite.
+- `scripts/`: bootstrap, verificación cruzada, catálogos, simulación de falla parcial, rendimiento, exportación OpenAPI.
+- `docs/`: modelos, arquitectura, decisiones, estado, walkthrough e informes de evidencia.
+
+## Puertos
+
+- PostgreSQL `55433`, MongoDB `57018`, Neo4j `57688`, API `8001`, frontend `5173`.
+
+## Más información
+
+- Estado por fase: [docs/estado.md](docs/estado.md)
+- Recorrido de implementación: [walkthrough.md](walkthrough.md)
+- Plan de F4: [implementation_plan.md](implementation_plan.md)
+- Evidencias F4: [docs/pruebas/evidencias/](docs/pruebas/evidencias/)
+- Informe final F7: [docs/pruebas/evidencias/f7_informe_final.md](docs/pruebas/evidencias/f7_informe_final.md)

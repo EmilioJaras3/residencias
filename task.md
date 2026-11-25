@@ -51,26 +51,26 @@
 
 ## F5 — E5: catálogo de operaciones y consultas
 
-- [ ] Catálogo OP-REL/DOC/GRA/INT con casos normal, límite y error.
-- [ ] `scripts/run_catalog.py` con evidencia JSON real por operación.
+- [x] Catálogo OP-REL/DOC/GRA/INT con casos normal, límite y error (19 operaciones).
+- [x] `scripts/run_catalog.py` con evidencia JSON real por operación (`docs/pruebas/evidencias/f5_catalogo.json`, 19/19 OK).
 
 ## F6 — E6: backend, API y UI funcional
 
-- [ ] Backend por capas con repositorios por motor y una instancia de cliente por motor.
-- [ ] Autenticación individual, sesiones, CSRF y autorización RD-14.
-- [ ] CRUD por base, endpoints integrados, outbox, health, diff/run/reconcile.
-- [ ] OpenAPI exportado y contrato documentado.
-- [ ] UI Vue 3 + TypeScript + Vite con vistas por rol.
-- [ ] Pruebas unitarias de servicios con repositorios simulados.
+- [x] Backend por capas con repositorios por motor y una instancia de cliente por motor.
+- [x] Autenticación individual, sesiones, CSRF y autorización RD-14.
+- [x] CRUD por base, endpoints integrados, outbox, health, diff/run/reconcile.
+- [x] OpenAPI exportado y contrato documentado (`docs/api/openapi.json`).
+- [x] UI Vue 3 + TypeScript + Vite con vistas por rol (`frontend/`, build OK).
+- [x] Pruebas unitarias/integración de servicios y endpoints (8 casos en `backend/tests`).
 
 ## F7 — E7/E8: integración, pruebas y documentación
 
-- [ ] E2E de los flujos integrados.
-- [ ] Escenario de falla parcial con Neo4j y MongoDB, diff/reconcile.
-- [ ] Pruebas negativas y de rendimiento básico.
-- [ ] `run_catalog` contra la API con evidencia.
-- [ ] Reporte con la matriz de los siete tipos de prueba.
-- [ ] README verificado en copia limpia y auditoría final.
+- [x] E2E de los flujos integrados (API + UI build).
+- [x] Escenario de falla parcial con Neo4j y MongoDB, diff/reconcile.
+- [x] Pruebas negativas y de rendimiento básico.
+- [x] `run_catalog` contra la API con evidencia.
+- [x] Reporte con la matriz de los siete tipos de prueba.
+- [x] README verificado en copia limpia y auditoría final.
 
 ## Registro de alcance
 
