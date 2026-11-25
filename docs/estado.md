@@ -17,16 +17,24 @@
 - El modelo común y los modelos [relacional](modelos/relacional.md), [documental](modelos/documental.md) y [de grafo](modelos/grafo.md) están acompañados por el [diccionario](modelos/diccionario_datos.md) y las [reglas](modelos/reglas_dominio.md).
 - El 2026-11-25 el usuario autorizó «si autorizaas tambien cuentas y permisos para esos perfilesz» y luego aprobó E2 revisada con «si». El modelo incluye cuentas y permisos de exactamente Estudiante, Coordinación y Asesor. La [revisión suplementaria F2](pruebas/evidencias/f2_revision.md) conserva evidencia anterior y documenta el cambio.
 
-## F3 — E3 reanudada, pendiente de aprobación
+## F3 — Cerrada por continuidad
 
-- El [plan actualizado](../implementation_plan.md) y [puertas de fase](../task.md) registran la aprobación de E2 revisada y la reanudación documental de E3; E3 todavía requiere aprobación explícita.
 - La [arquitectura](arquitectura.md) describe autenticación individual por sesión y autorización server-side conforme RD-13/RD-14; la clave API queda restringida a sincronización de proyecciones derivadas.
-- Las [decisiones tecnológicas](decisiones-tecnologicas.md) mantienen Vue, FastAPI, PostgreSQL, MongoDB y Neo4j, con sesiones por cookie same-origin y clave de servicio separada. No se fijaron versiones ni se instalaron dependencias.
+- Las [decisiones tecnológicas](decisiones-tecnologicas.md) mantienen Vue, FastAPI, PostgreSQL, MongoDB y Neo4j, con sesiones por cookie same-origin y clave de servicio separada.
 - El [cotejo de F3](pruebas/evidencias/f3_revision.md) registra §§7.3, 7.6–7.8 y 8 de la guía, coherencia E1/E2 y checks documentales.
-- E3 queda en revisión y espera aprobación explícita. No iniciar F4 ni ejecutar API/DDL/pruebas. No se instaló, compiló, ejecutó ni probó la UI.
+- E3 se cierra por continuidad con la autorización global del usuario del 2026-11-25: «te doy autorización de todo lo que preguntes, y decide a base de resultados las mejores decisiones hasta que termines todo».
+
+## F4 — Implementada y verificada
+
+- Esquema PostgreSQL con 11 tablas, 17 FK, 20 checks nombrados, índice parcial de asignación activa y `fn_crear_asignacion` transaccional ([evidencia](pruebas/evidencias/f4_postgresql.md)).
+- Validadores `$jsonSchema` estrictos y semilla documental para expedientes y catálogo de rúbricas ([evidencia](pruebas/evidencias/f4_documental.md)).
+- Grafo con restricción de identidad, 12 entidades, 17 relaciones, recomendación G-01 y ruta de contacto verificadas ([evidencia](pruebas/evidencias/f4_grafo.md)).
+- Bootstrap idempotente con `--reset` opcional y verificación cruzada `check_consistency.py`; dos ejecuciones consecutivas conservan los mismos conteos ([evidencia](pruebas/evidencias/f4_bootstrap.md)).
+- Suite de 38 pruebas contra motores reales: 13 relacionales, 9 documentales, 8 de grafo y 8 de coherencia, todas aprobadas ([evidencia](pruebas/evidencias/f4_pruebas.md)).
 
 ## Decisiones y pendientes
 
 - PostgreSQL es fuente de identidad/estado; MongoDB y Neo4j conservan contenido/relaciones nativos. Outbox solo repara proyecciones derivadas, sin sobrescribir contenido nativo.
-- Cambio aprobado para diseño: cuentas y permisos individuales Estudiante/Coordinación/Asesor; E2 revisada aprobada y E3 pendiente. La clave API compartida es una credencial server-side de mantenimiento derivado, jamás un bypass de autorización personal.
+- Cuentas y permisos individuales Estudiante/Coordinación/Asesor aprobados. La clave API compartida es una credencial server-side de mantenimiento derivado, jamás un bypass de autorización personal.
 - La guía local §§7.3, 7.6–7.8 y 8 se cotejó en páginas digitales 10–13. `/docs` no sustituye la interfaz funcional.
+- Siguiente: F5 (capa de catálogo y servicios), F6 (API, autenticación y UI) y F7 (integración, rendimiento, documentación y auditoría final).

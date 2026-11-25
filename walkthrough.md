@@ -1,17 +1,42 @@
-# E3 — Arquitectura, UI y tecnologías
+# Recorrido de implementación — RedResidencias UPCH
 
-El Entregable 3 propone una sola aplicación con UI web completa conectada por API a tres repositorios especializados. La interfaz entra en alcance por autorización del 2026-11-24; `/docs` queda como referencia de API.
+**Estado al 2026-11-25:** F0–F4 cerradas; F5–F7 en curso. La UI funcional completa está en alcance por autorización del usuario; `/docs` será referencia de API, no sustituto de interfaz.
 
-1. **Arquitectura:** revisá el flujo cliente/UI → REST API → controladores → servicios → repositorio por motor. Cada sección de datos conserva fuente y estado.
-2. **Consistencia:** el diseño registra entidad y evento outbox en la misma transacción PostgreSQL; luego proyecta referencias derivadas con reintentos limitados. Un fallo secundario se presenta como parcial, no como éxito completo.
-3. **Tecnologías:** compará la UI, FastAPI y drivers con la matriz ponderada y documentación oficial. Las versiones se decidirán antes de instalar; no se instaló nada en F3.
-4. **Acceso UI:** E2 revisada fue aprobada explícitamente («si») el 2026-11-25. Estudiante, Coordinación y Asesor inician sesión individual; el servidor valida rol, operación y ownership/asignación en cada solicitud. La UI usa cookie same-origin `HttpOnly`, `Secure`, `SameSite` explícito y protecciones CSRF/origen. La clave API es independiente, server-side y exclusiva de sincronización máquina a máquina de proyecciones derivadas; no habilita UI ni CRUD personal. `/docs` queda como referencia API.
+## Qué está construido
 
-**Puerta:** E3 está reanudada, actualizada con E2 aprobada y espera aprobación explícita. No se inició F4; no hay ejecución de API, DDL, bases ni UI. Revisá la [evidencia documental](docs/pruebas/evidencias/f3_revision.md), la [arquitectura](docs/arquitectura.md) y las [decisiones](docs/decisiones-tecnologicas.md).
+1. **Entorno reproducible.** Tres motores fijados y saludables: PostgreSQL 16.13, MongoDB 8.0.38 y Neo4j 2026.10.2 Community. Versiones y comandos en [evidencia F0](docs/pruebas/evidencias/f0_versiones.md).
+2. **Diseño aprobado.** Propuesta con cuatro casos E1, modelos por motor, diccionario de datos y reglas RD-01–RD-14 en [docs/modelos](docs/modelos/). La arquitectura y las decisiones tecnológicas están en [docs/arquitectura.md](docs/arquitectura.md) y [docs/decisiones-tecnologicas.md](docs/decisiones-tecnologicas.md).
+3. **Tres bases operativas.** PostgreSQL concentra identidad, catálogo, estado de asignación y outbox; MongoDB guarda expedientes y rúbricas versionadas; Neo4j guarda competencias y contactos. La semilla usa los mismos UUID en los tres motores.
+4. **Bootstrap idempotente.** `scripts/bootstrap.py` aplica DDL, validadores, restricciones y semilla; `--reset` recrea desde cero. `scripts/check_consistency.py` verifica referencias cruzadas.
+5. **Pruebas reales.** 38 casos contra motores vivos: 13 relacionales, 9 documentales, 8 de grafo y 8 de coherencia. Incluyen concurrencia por el último cupo, rollback, rechazo de documentos inválidos y las consultas G-01.
 
+## Cómo verificarlo
 
-## Puerta reabierta — E2, 2026-11-25
+```powershell
+docker compose up -d --wait
+.\.venv\Scripts\python.exe scripts\bootstrap.py
+.\.venv\Scripts\python.exe scripts\check_consistency.py
+.\.venv\Scripts\python.exe -m pytest database -v
+```
 
-El usuario autorizó «si autorizaas tambien cuentas y permisos para esos perfilesz» y luego aprobó la E2 revisada con «si». PostgreSQL es único dueño de cuentas/roles/sesiones técnicas, excluidas de `identidad`; las sesiones revocables y la autorización server-side siguen RD-13/RD-14. Esto es diseño documental, no implementación verificada.
+Salida esperada al cierre de F4: `38 passed`. La corrida real está en [evidencia F4](docs/pruebas/evidencias/f4_pruebas.md).
 
-E3 se reanudó y sus documentos ahora reflejan login/cookie segura/CSRF, permisos exactos por rol y clave de servicio limitada a sync derivado. E3 aún requiere aprobación explícita; F4 permanece cerrada. No se cambió código, bases, Docker ni dependencias.
+## Decisiones que conviene entender
+
+- **PostgreSQL manda.** Una asignación solo existe si PostgreSQL la acepta. MongoDB y Neo4j no pueden crear estado autoritativo; reciben proyecciones y conservan contenido nativo.
+- **Cupo con bloqueo.** `fn_crear_asignacion` bloquea el proyecto con `SELECT ... FOR UPDATE` antes de contar ocupación. Dos solicitudes simultáneas por el último cupo producen un solo commit y un rechazo `RR001`.
+- **Cierre no borra historial.** Seguimiento de manantiales está `CERRADO` y Lucía conserva su asignación `ACTIVA`. El cierre impide nuevas admisiones; no invalida lo vivido.
+- **El grafo recomienda, no habilita.** La recomendación por competencias puede incluir proyectos cerrados; el backend filtra con PostgreSQL antes de ofrecer una asignación.
+- **La identidad es una sola.** Los UUID de la semilla son idénticos en las tres bases; `check_consistency.py` falla si un nodo o documento apunta a una identidad inexistente.
+
+## Evidencias
+
+- [Bootstrap e idempotencia](docs/pruebas/evidencias/f4_bootstrap.md)
+- [PostgreSQL](docs/pruebas/evidencias/f4_postgresql.md)
+- [MongoDB](docs/pruebas/evidencias/f4_documental.md)
+- [Neo4j](docs/pruebas/evidencias/f4_grafo.md)
+- [Suite de pruebas](docs/pruebas/evidencias/f4_pruebas.md)
+
+## Siguiente
+
+F5 define el catálogo de operaciones y las consultas integradas. F6 implementa API, autenticación, CRUD por base, outbox y UI Vue. F7 ejecuta E2E, falla parcial, rendimiento, documentación final y auditoría.

@@ -1,35 +1,67 @@
-# Plan de implementación — F3: arquitectura y selección tecnológica (E3)
+# Plan de implementación — F4: las tres bases desde cero
 
-**Estado:** E2 revisada fue aprobada explícitamente el 2026-11-25; E3 se reanuda para cotejo documental y queda pendiente de aprobación explícita. F4 permanece bloqueada hasta aprobar E3.
+**Estado:** F3 cerrada. El 2026-11-25 el usuario dio autorización global: «te doy autorización de todo lo que preguntes, y decide a base de resultados las mejores decisiones hasta que termines todo». F4 se ejecuta sin nuevas puertas de aprobación; cada cierre de fase queda registrado con evidencia real.
 
-## Registro de alcance
+## Objetivo
 
-- **2026-11-24 — instrucción literal del usuario:** «autorizo ponerlo dentro y desarolalo bien comepleto no lo minimo lo masximo». Se incorpora la interfaz funcional completa al alcance del proyecto. La propuesta E1 se actualiza para no tratar `/docs` como interfaz de usuario ni como excepción de rúbrica. No se edita el encargo maestro ni las reglas persistentes.
-- **2026-11-25 — cotejo con el encargo maestro, §51:** se conserva el requisito de clave API mínima compartida por entorno. El diseño E3 previo fue supersedido: tras aprobar E2 revisada, la clave queda como secreto server-side solo para sincronización derivada; la UI usa cuenta individual/sesión y la clave nunca habilita autorización personal. Se mantienen referencias oficiales de FastAPI/Vite/OWASP. No se modifica el encargo maestro.
+Crear desde cero, de forma idempotente y reproducible, las tres bases de RedResidencias UPCH con datos semilla coherentes, restricciones, validadores, índices, consultas representativas y pruebas ejecutadas. F4 no implementa API, UI ni el despachador de outbox; solo deja la tabla `outbox_events` y las primitivas de datos que F6 consumirá.
 
-## Registro de alcance — revisión E2
+## Alcance
 
-- **2026-11-25 — instrucción literal del usuario:** «si autorizaas tambien cuentas y permisos para esos perfilesz». Se reabre E2 para cuentas/roles/sesiones y autorización de exactamente Estudiante, Coordinación y Asesor. PostgreSQL será dueño exclusivo de registros auth técnicos, excluidos de `identidad` y sin duplicación en MongoDB/Neo4j. No se crea auto-registro, credenciales por defecto ni datos personales reales.
-- **2026-11-25 — aprobación literal de E2 revisada:** «si», en respuesta a «¿Aprobás esta E2 revisada para que retome E3 con cuentas y permisos incluidos?». E2 queda aprobada; retomar E3 documentalmente, pendiente de aprobación E3.
+- `database/relational`: DDL, semilla, función transaccional de asignación, consultas y pruebas.
+- `database/document`: validadores `$jsonSchema`, índices, semilla, consultas y pruebas.
+- `database/graph`: restricciones, semilla con `MERGE`, consultas y pruebas.
+- `scripts/bootstrap.py`: orquestador idempotente de las tres bases.
+- `scripts/check_consistency.py`: verificador cruzado de identificadores.
+- `docs/pruebas/evidencias/f4_*.md`: comandos y salidas reales.
+- Actualización de `task.md`, `docs/estado.md` y `walkthrough.md`.
 
-## Objetivo y límites
+## Decisiones de implementación
 
-Preparar `docs/arquitectura.md` y `docs/decisiones-tecnologicas.md`, actualizar `docs/propuesta.md`, registrar evidencia documental, actualizar `docs/estado.md` y `walkthrough.md`. La arquitectura cubre Vue UI → API REST → controladores → servicios → repositorio por motor → PostgreSQL/MongoDB/Neo4j. Las decisiones mantienen Python/FastAPI y las tres bases como punto de partida, justifican UI y drivers con fuentes oficiales actuales y establecen la propiedad de datos y la sincronización proyectada.
+1. **Herramientas nativas para DDL y semilla, Python para pruebas.** El bootstrap invoca `psql`, `mongosh` y `cypher-shell` dentro de los contenedores mediante `docker compose exec`, evitando dependencias de drivers para crear estructuras. Las pruebas usan `pytest` con Psycopg 3, PyMongo y el driver oficial de Neo4j para assertions, concurrencia y limpieza.
+2. **Semilla determinista.** UUID fijos con esquema documentado en `database/README.md`; los mismos IDs en PostgreSQL, MongoDB y Neo4j. Los ejemplos de E2 siguen siendo ilustrativos.
+3. **Idempotencia no destructiva por defecto.** `CREATE ... IF NOT EXISTS`, `INSERT ... ON CONFLICT`, `MERGE`, upserts por `pg_id` y `collMod`. `bootstrap.py --reset` elimina y recrea solo para pruebas locales; el modo por defecto conserva datos.
+4. **Cupo en PostgreSQL.** Función `fn_crear_asignacion(...)` con `SELECT ... FOR UPDATE` sobre el proyecto, validación de estudiante `ACTIVO`, proyecto `ABIERTO`, máximo una asignación `ACTIVA` y conteo de cupo. Errores con SQLSTATE de dominio `RR001`–`RR004`. F6 la usará como primitiva transaccional del repositorio.
+5. **Autenticación sembrada en F6.** F4 crea `cuenta_usuario` y `sesion_usuario` con sus restricciones, pero no inserta hashes de contraseña; el aprovisionamiento con Argon2id pertenece a F6.
+6. **Pruebas aisladas.** PostgreSQL usa transacciones con rollback o fixtures con UUID de prueba; MongoDB usa `pg_id` de prueba y limpieza; Neo4j usa IDs `test-*` y `DETACH DELETE`. La semilla no se modifica.
+7. **Neo4j Community no permite múltiples bases.** Las pruebas usan la base `neo4j` y limpian sus propios nodos/aristas.
 
-El trabajo vigente es cotejo y actualización documental de E3, sin escribir ni instalar código/dependencias, compilar, probar motores ni modificar Docker/entorno. La clave API compartida es secreto server-side solo para sincronización de proyecciones derivadas; no concede autorización personal. E3 debe aprobarse explícitamente antes de iniciar F4.
+## Datos semilla
 
-## Trabajo y aceptación
+| Entidad | ID | Valores |
+|---|---|---|
+| Carrera | `...0101` | Ingeniería Ambiental |
+| Carrera | `...0102` | Ingeniería de Sistemas |
+| Estudiante | `...0201` | Lucía Ramos, Ambiental, ACTIVO |
+| Estudiante | `...0202` | Mateo Silva, Ambiental, ACTIVO |
+| Estudiante | `...0203` | Ana Torres, Ambiental, EGRESADO |
+| Asesor | `...0301` | Dra. Elena Vega, ACADEMICO |
+| Asesor | `...0302` | Carlos Ríos, EMPRESARIAL, Horizonte |
+| Asesor | `...0303` | Marta León, EMPRESARIAL, Andina |
+| Empresa | `...0401` | Empresa Horizonte |
+| Empresa | `...0402` | Empresa Andina |
+| Proyecto | `...0501` | Seguimiento de manantiales, Horizonte, cupo 2, CERRADO, RESIDENCIA |
+| Proyecto | `...0502` | Monitoreo de cuencas, Andina, cupo 2, ABIERTO, RESIDENCIA |
+| Proyecto | `...0503` | Cartografía de cobertura vegetal, Horizonte, cupo 1, ABIERTO, SERVICIO_SOCIAL |
+| Competencia | `...0601` | SIG |
+| Competencia | `...0602` | Muestreo ambiental |
+| Competencia | `...0603` | Teledetección |
+| Competencia | `...0604` | Gestión de datos |
+| Asignación | `...0701` | Lucía → Seguimiento, ACTIVA, asesores 0301 y 0302 |
+| Asignación | `...0702` | Ana → Cartografía, FINALIZADA, asesores 0301 y 0302 |
 
-1. Cotejar con la guía local §§7.3, 7.6–7.8 y 8, la E1 actualizada, E2 aprobada y el encargo maestro. La guía exige una interfaz funcional; `/docs` es solo referencia OpenAPI.
-2. En `docs/propuesta.md`, incorporar la UI web funcional completa y su relación con los casos R-01, D-01, G-01 e I-01. Mantener las ocho secciones E1, las exclusiones ajenas a UI y el límite de que F3 no implementa interfaces.
-3. En `docs/arquitectura.md`, documentar capas/UI, navegación, responsividad, formularios, CRUD por API, login/sesión/logout/contraseña, autorización por rol/operación/objeto, clave de servicio restringida, errores `401`/`403`, rutas preliminares, propiedad de datos, outbox, retries acotados, `diff` y `reconcile`.
-4. En `docs/decisiones-tecnologicas.md`, ponderar alternativas para UI, API, drivers y pruebas con criterios de documentación/mantenimiento oficial, aprendizaje, Docker/local, plazo al 2026-11-27 y soporte. Justificar cada selección y enlazar documentación primaria verificada. No fijar versiones ni instalar paquetes.
-5. Verificar documentalmente que E1/E2 y los cuatro casos sean coherentes; guardar el cotejo real en `docs/pruebas/evidencias/f3_revision.md`. Actualizar el estado local y un walkthrough breve, sin afirmar que se ejecutó software.
-6. Dejar la puerta explícita: solicitar aprobación de E3 y detenerse. F4 solo comienza después de esa aprobación.
+Relaciones de grafo: Lucía y Mateo tienen SIG y muestreo; Ana tiene SIG y teledetección. Los proyectos requieren: Seguimiento SIG+gestión de datos; Monitoreo SIG+muestreo; Cartografía SIG+teledetección. Mateo conoce a Ana; Ana está vinculada a Andina; cada empresa ofrece sus proyectos. G-01 espera Monitoreo (2 coincidencias) antes que Cartografía (1) para Mateo, y ruta Mateo→Ana→Andina. I-01 espera el mismo orden para Lucía y a Mateo como compañero afín. El proyecto Seguimiento está CERRADO y conserva la asignación activa de Lucía: el cierre impide nuevas admisiones, no invalida el historial, y el backend filtra los cerrados al recomendar.
 
-## Restricciones de consistencia
+## Pruebas mínimas
 
-- PostgreSQL posee identidad y estado oficiales. MongoDB posee expedientes, reportes, evaluaciones y rúbricas; Neo4j posee relaciones de competencias/contacto. Proyectar solo referencias/campos derivados autorizados, nunca replicar contenido nativo.
-- La escritura autoritativa y `outbox_events` ocurren en una misma transacción PostgreSQL. Tras commit, aplicar proyecciones idempotentes con límite de intentos y observabilidad; reportar por base `committed`/`partial`/`failed` y evento `pending`/`failed`.
-- `diff`/`reconcile` reparan referencias/relaciones derivadas desde PostgreSQL; no reescriben contenido documental ni relaciones Neo4j propias. Mantener separado dato ausente confirmado de fuente no disponible/desconocida.
-- No usar transacciones distribuidas ni microservicios. La UI nunca accede directamente a bases.
+- **Relacional:** FK inexistente, UNIQUE de matrícula, CHECK de cupo/asesor, unicidad parcial de asignación activa, cupo agotado, concurrencia por el último cupo (exactamente un commit), rollback explícito, outbox pendiente.
+- **Documental:** expediente válido aceptado, documento inválido rechazado por `$jsonSchema`, `pg_id` duplicado rechazado, actualización anidada de reporte/evaluación, periodo inválido rechazado.
+- **Grafo:** duplicado de `entidad.id` rechazado, `MERGE` idempotente, conteos por etiqueta/relación, ausencia de nodos huérfanos, dirección correcta, recomendación G-01 y ruta de contacto de longitud 2.
+- **Cruzadas:** todo `pg_id` de Mongo existe en PostgreSQL; todo `entidad.id` de Neo4j existe en PostgreSQL; `OFRECE_PROYECTO` coincide con `proyecto_residencia.empresa_id`; referencias de evaluaciones resuelven; conteos mínimos (8 tablas de dominio, 2 colecciones, 6 etiquetas, 5 tipos de relación).
+
+## Evidencia y aceptación
+
+- `docs/pruebas/evidencias/f4_bootstrap.md` con la ejecución doble (idempotencia), la verificación cruzada y los conteos.
+- `f4_postgresql.md`, `f4_documental.md`, `f4_grafo.md` y `f4_pruebas.md` con salidas reales de `pytest`, inspección y consultas nativas.
+- Aceptación: desde un clon limpio, `docker compose up -d`, `python scripts/bootstrap.py` y `pytest database -v` dejan las tres bases listas y todas las pruebas pasan. Un fallo se corrige en código/modelo; no se debilita la prueba.
+- Si una herramienta no está disponible o un comando falla dos veces, se documenta el bloqueo y se sigue con la mejor alternativa verificable, sin inventar salidas.

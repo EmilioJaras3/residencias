@@ -1,6 +1,6 @@
 # RedResidencias UPCH — Puertas de fase
 
-**Estado:** F0 verificada; E1 aprobada; E2 revisada y aprobada explícitamente el 2026-11-25; E3 reanudada y en revisión documental, pendiente de aprobación explícita. No iniciar F4.
+**Estado:** F0–F4 cerradas. El 2026-11-25 el usuario autorizó el avance continuo: «te doy autorización de todo lo que preguntes, y decide a base de resultados las mejores decisiones hasta que termines todo». F5–F7 se ejecutan en orden con evidencia real.
 
 ## F0 — Entorno y esqueleto
 
@@ -16,7 +16,7 @@
 - [x] Redactar propuesta, cuatro casos y matriz preliminar.
 - [x] Cotejar E1, evidencia, estado y walkthrough.
 - [x] Obtener aprobación explícita de E1 antes de F2.
-- [x] **2026-11-24 — cambio de alcance autorizado:** el usuario respondió «autorizo ponerlo dentro y desarolalo bien comepleto no lo minimo lo masximo». La interfaz web funcional completa se incorpora al proyecto; `/docs` queda como referencia API, no como interfaz sustituta. Se conserva la instrucción maestra y se documenta la excepción autorizada en la propuesta/arquitectura.
+- [x] **2026-11-24 — cambio de alcance autorizado:** el usuario respondió «autorizo ponerlo dentro y desarolalo bien comepleto no lo minimo lo masximo». La interfaz web funcional completa se incorpora al proyecto; `/docs` queda como referencia API, no como interfaz sustituta.
 
 ## F2 — E2: modelado de datos
 
@@ -27,7 +27,7 @@
 - [x] Reabrir y revisar la enmienda E2 de cuentas/permisos; corregir los hallazgos del revisor independiente.
 - [x] Obtener aprobación explícita de la E2 revisada antes de reanudar E3.
 
-## F3 — E3: arquitectura, UI y selección tecnológica (EN REVISIÓN)
+## F3 — E3: arquitectura, UI y selección tecnológica
 
 - [x] Plan aprobado; F3 autorizada.
 - [x] Actualizar E1 al alcance de interfaz funcional autorizado.
@@ -35,14 +35,46 @@
 - [x] Preparar matriz ponderada y decisiones por componente con fuentes oficiales.
 - [x] Cotejar E1/E2 y §§7.3, 7.7–7.8; guardar evidencia documental y actualizar estado/walkthrough.
 - [x] Actualizar y cotejar E3 con la E2 aprobada; dejarla en revisión.
-- [ ] Obtener aprobación explícita de E3 antes de iniciar F4; F4 permanece cerrada.
+- [x] **2026-11-25 — aprobación por continuidad:** instrucción literal «sigue con la propuesta que había quedado» y luego «te doy autorización de todo lo que preguntes... hasta que termines todo». E3 se cierra y F4 arranca sin nuevas puertas.
+
+## F4 — E4: implementación de las tres bases
+
+- [x] Plan de F4 escrito y autorización global registrada.
+- [x] DDL relacional con identidad tipada, restricciones, índices y `outbox_events`.
+- [x] Función transaccional de asignación con cupo, unicidad activa y errores de dominio.
+- [x] Semilla relacional determinista.
+- [x] Validadores `$jsonSchema`, índices y semilla documental.
+- [x] Restricciones, semilla con `MERGE` y consultas de grafo.
+- [x] `scripts/bootstrap.py` idempotente y `scripts/check_consistency.py`.
+- [x] Pruebas por base y cruzadas, ejecutadas con evidencia (38 aprobadas).
+- [x] `docs/pruebas/evidencias/f4_*.md`, estado y walkthrough.
+
+## F5 — E5: catálogo de operaciones y consultas
+
+- [ ] Catálogo OP-REL/DOC/GRA/INT con casos normal, límite y error.
+- [ ] `scripts/run_catalog.py` con evidencia JSON real por operación.
+
+## F6 — E6: backend, API y UI funcional
+
+- [ ] Backend por capas con repositorios por motor y una instancia de cliente por motor.
+- [ ] Autenticación individual, sesiones, CSRF y autorización RD-14.
+- [ ] CRUD por base, endpoints integrados, outbox, health, diff/run/reconcile.
+- [ ] OpenAPI exportado y contrato documentado.
+- [ ] UI Vue 3 + TypeScript + Vite con vistas por rol.
+- [ ] Pruebas unitarias de servicios con repositorios simulados.
+
+## F7 — E7/E8: integración, pruebas y documentación
+
+- [ ] E2E de los flujos integrados.
+- [ ] Escenario de falla parcial con Neo4j y MongoDB, diff/reconcile.
+- [ ] Pruebas negativas y de rendimiento básico.
+- [ ] `run_catalog` contra la API con evidencia.
+- [ ] Reporte con la matriz de los siete tipos de prueba.
+- [ ] README verificado en copia limpia y auditoría final.
 
 ## Registro de alcance
 
-La frase literal del usuario del 2026-11-24 queda registrada arriba.
-
-- **2026-11-25 — autorización literal que reabre E2:** «si autorizaas tambien cuentas y permisos para esos perfilesz». E1/E2 revisadas proponen cuentas y permisos para exactamente Estudiante, Coordinación y Asesor, sin auto-registro público. PostgreSQL conserva cuentas/roles/sesiones técnicas; no se añaden a `identidad` ni se proyectan a MongoDB/Neo4j. E2 espera revisión/aprobación explícita.
-- **2026-11-25 — aprobación literal de E2 revisada:** «si», en respuesta a «¿Aprobás esta E2 revisada para que retome E3 con cuentas y permisos incluidos?». E2 queda aprobada y se reanuda el cotejo documental de E3. E3 aún espera aprobación explícita; F4 permanece cerrada.
-- Antes de esa aprobación, E3 estaba pausada y su versión documental era stale: las notas UI de autenticación por clave únicamente debían revisarse después de aprobar E2 revisada. Ahora se actualizan únicamente los documentos autorizados de E3; no se implementa código.
-- Revisión independiente E2: se aclararon acciones/objetos por rol; se alineó `identificador_login` con su restricción única y se declaró la PK de sesión; RD-13/RD-14 se integraron de forma continua en la tabla Markdown. Dos rechecks focalizados confirmaron los hallazgos corregidos antes de la aprobación explícita del usuario registrada arriba.
-- Engram no pudo resolver el proyecto sin ambigüedad; la copia/mirror de memoria queda pendiente y el seguimiento local está en este archivo y en `docs/pruebas/evidencias/f2_revision.md`.
+- **2026-11-24 — autorización literal:** «autorizo ponerlo dentro y desarolalo bien comepleto no lo minimo lo masximo». La UI funcional completa entra en alcance.
+- **2026-11-25 — autorización literal que reabre E2:** «si autorizaas tambien cuentas y permisos para esos perfilesz». Cuentas y permisos para Estudiante, Coordinación y Asesor; PostgreSQL conserva las tablas técnicas.
+- **2026-11-25 — aprobación literal de E2 revisada:** «si». E2 aprobada y E3 reanudada.
+- **2026-11-25 — continuación y autorización global:** «sigue con la propuesta que había quedado» y «te doy autorización de todo lo que preguntes, y decide a base de resultados las mejores decisiones hasta que termines todo». Se eliminan las puertas de aprobación por fase; se mantiene la disciplina de evidencia, una fase por vez y corrección de fallos sin debilitar pruebas.
