@@ -1,11 +1,11 @@
-# Propuesta de aplicación — F1
+# Tres modelos, un solo dominio — F2
 
-El [Entregable 1](docs/propuesta.md) delimita residencias profesionales y servicio social. Explica qué operación necesita cada motor y cómo se combinaría la información en el perfil de un estudiante.
+El Entregable 2 describe un mismo conjunto de identidades, reglas y responsabilidades desde tres modelos. Todavía no se han creado esquemas ni ejecutado consultas en las bases.
 
-1. **Ficha:** revise problema, usuarios, alcance y exclusiones.
-2. **Suficiencia:** compruebe que las operaciones de cupo, expediente y relaciones no hacen intercambiables los tres motores. Los cuatro casos son sintéticos y no se ejecutaron.
-3. **Responsabilidades:** revise las fuentes y la matriz preliminar; todavía no se fijaron modelos ni esquemas.
+1. **Modelo común:** revise las entidades y relaciones en el [diagrama conceptual](docs/modelos/conceptual.md).
+2. **Modelos lógicos:** coteje el cupo en el [relacional](docs/modelos/relacional.md), los reportes y rúbricas en el [documental](docs/modelos/documental.md) y los recorridos en el [grafo](docs/modelos/grafo.md).
+3. **Coherencia:** use la matriz del [diccionario](docs/modelos/diccionario_datos.md) y las [reglas](docs/modelos/reglas_dominio.md) para revisar qué dato se referencia, dónde se decide y qué significa una respuesta sin datos o con una fuente indisponible.
 
-[Evidencia documental de F1](docs/pruebas/evidencias/f1_revision.md) · [Evidencia del entorno de F0](docs/pruebas/evidencias/f0_versiones.md) · [Estado y reanudación](docs/estado.md)
+[Evidencia documental de F2](docs/pruebas/evidencias/f2_revision.md) · [Propuesta E1 aprobada](docs/propuesta.md) · [Estado y reanudación](docs/estado.md)
 
-**Puerta:** apruebe E1 antes de iniciar el plan de F2. La equivalencia de `/docs` con el requisito de interfaz de la guía sigue pendiente.
+**Puerta:** se necesita aprobar E2 antes de planificar F3. La equivalencia de `/docs` con el requisito de interfaz de la guía sigue pendiente.

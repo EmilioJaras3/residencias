@@ -1,27 +1,31 @@
-# Plan de implementación — F1: propuesta de aplicación (E1)
+# Plan de implementación — F2: modelado de datos (E2)
 
-**Estado:** plan aprobado por el usuario. F1 autorizada; F2 no autorizada.
+**Estado:** plan de F2 aprobado por el usuario. F2 autorizada; F3 no autorizada.
 
 ## Objetivo
 
-Delimitar qué problema resuelve RedResidencias UPCH para residencias profesionales y servicio social y demostrar qué capacidad se perdería sin cada modelo de datos. Se mantienen el equipo de una persona, Python/FastAPI como stack propuesto y el puerto previsto `8001`; F1 no modifica el entorno de F0.
+Traducir la [propuesta aprobada](docs/propuesta.md) a un modelo conceptual común y tres modelos lógicos. El criterio de la guía §7.2 es que representen el mismo dominio sin contradicciones, con una responsabilidad distinta para cada motor.
 
-## Pasos
+## Pasos y artefactos previstos
 
-1. Redactar `docs/propuesta.md` con los ocho puntos de §4.1: nombre, problema, usuarios, objetivo, alcance y exclusiones, operaciones principales, datos necesarios y justificación de los tres modelos.
-2. Elaborar cuatro ejemplos sintéticos, cada uno con entrada, resultado esperado y un caso límite relevante:
-   - **Relacional:** asignación con cupo y exclusión de una segunda asignación activa; explicitar el resultado esperado cuando dos estudiantes compiten por el último cupo y cuándo procede el rollback.
-   - **Documental:** expediente con reportes anidados y rúbricas variables según empresa y carrera.
-   - **Grafo:** recomendación por competencias y ruta de contacto más corta entre estudiante, egresado y empresa.
-   - **Integrado:** perfil que reúne asignación, expediente y recomendaciones con una sola respuesta; indicar cómo distinguir datos ausentes de una fuente no disponible.
-3. Responder la pregunta de §4.2 para cada motor: qué capacidad concreta se pierde o se vuelve claramente menos adecuada si se elimina. Seguir las responsabilidades del dominio, no la lista de tecnologías.
-4. Incluir en la propuesta una matriz **preliminar** de datos, operaciones, reglas y evidencia prevista por motor (§5.1). Distinguir la identidad y el estado oficiales de los documentos y relaciones que tienen dueño propio, sin fijar tablas ni contratos de sincronización. Mantener el objetivo de cubrir las cuatro operaciones CRUD por motor en fases posteriores.
-5. Registrar supuestos nuevos en `docs/supuestos.md`. Mantener abierta la diferencia de §7.7: el PDF exige una interfaz funcional para los usuarios y el encargo propone `/docs` y una colección de peticiones. No presentar la equivalencia como aprobada ni construir una interfaz en F1.
+| Archivo en `docs/modelos/` | Trabajo previsto después de la aprobación |
+|---|---|
+| `conceptual.md` | Identificar las entidades del dominio y sus relaciones, con multiplicidades y supuestos de ambas modalidades. Representarlas en un diagrama Mermaid independiente del motor. |
+| `relacional.md` | Proponer 6–8 tablas de dominio como rango de referencia. Definir entidades, atributos, tipos, claves primarias y foráneas, cardinalidades y restricciones. Justificar cada índice con la consulta que atendería. Describir cupo, una sola asignación activa por estudiante y el comportamiento esperado ante concurrencia o rollback, sin implementar transacciones. |
+| `documental.md` | Proponer 2–3 colecciones como rango de referencia. Justificar qué se anida (p. ej., reportes mensuales y evaluaciones) y qué se referencia por identidad oficial. Documentar `schema_version`, el `$jsonSchema` de diseño y dos ejemplos: un documento válido y uno inválido con causa de rechazo. No aplicar el validador a MongoDB. |
+| `grafo.md` | Proponer 4–6 etiquetas y 5–8 tipos de relación como rangos de referencia. Describir propiedades, identidad y unicidad, dirección y cardinalidades esperadas. Mantener separadas la recomendación de proyectos por competencias y la búsqueda de la ruta de contacto más corta. |
+| `diccionario_datos.md` | Unificar nombres, tipos lógicos, identificadores, referencias y significado de cada dato. Incluir una tabla de coherencia cruzada con cada entidad, bases en las que aparece, campos replicados, justificación, fuente de verdad y regla asociada. Indicar «ninguno» cuando no haya réplica. |
+| `reglas_dominio.md` | Identificar las reglas como `RD-01`, `RD-02`, etc. Vincular cada una con su dueño, restricciones y casos de E1. No confundir un dato ausente confirmado con una fuente no disponible. |
 
-## Verificación y cierre, después de ejecutar F1
+## Criterios de aceptación
 
-- Cotejar `docs/propuesta.md` con §§4.1, 4.2, 5.1 y 7.1 de la guía. La ficha debe tener ocho puntos, exclusiones explícitas, tres justificaciones funcionales, una operación integrada y la matriz preliminar.
-- Registrar el cotejo y la salida real de `git diff --check` en `docs/pruebas/evidencias/f1_revision.md`. Esta revisión acredita documentación, no ejecución de operaciones.
-- Actualizar `task.md`, `docs/estado.md` y `walkthrough.md`, y detenerse para aprobación de E1. No iniciar F2.
+- Los tres modelos usan referencias coherentes en tipo, significado y cardinalidad. PostgreSQL conserva la identidad y el estado oficiales; MongoDB posee el contenido flexible y Neo4j las relaciones propias. No hay duplicación sin dueño ni justificación.
+- Los casos R-01, D-01, G-01 e I-01 de E1 se pueden recorrer con los modelos propuestos. En particular, ni el perfil integrado ni el grafo se convierten en copias completas de los otros motores.
+- Se detectan y corrigen las contradicciones de nombres, tipos, reglas, direcciones y cardinalidades antes de solicitar revisión. Los nuevos supuestos quedan registrados.
 
-**Fuera de F1:** modelos definitivos, diagrama de arquitectura, código, esquemas, carga, cambios en Docker, pruebas de motores e interfaz.
+## Verificación y cierre, después de ejecutar F2
+
+- Cotejar los seis documentos con §7.2 y los casos de E1; comprobar el diagrama, la coherencia cruzada y la diferencia entre los dos ejemplos documentales. Registrar la revisión y los resultados reales de `git diff --check` en `docs/pruebas/evidencias/f2_revision.md`.
+- Actualizar `task.md`, `docs/estado.md`, `docs/supuestos.md` si corresponde y `walkthrough.md`. Detenerse para pedir aprobación de E2 antes de planificar F3.
+
+**Fuera de F2:** arquitectura y contratos de sincronización, código, DDL, consultas o validadores aplicados a los motores, semillas, pruebas de ejecución y cambios en Docker. La equivalencia de `/docs` con la interfaz de §7.7 sigue pendiente.

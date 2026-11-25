@@ -6,11 +6,17 @@
 - Los tres servicios quedaron `running healthy`: PostgreSQL **16.13**, MongoDB **8.0.38** y Neo4j **2026.10.2 Community**. Se consultaron las versiones con clientes autenticados. Los comandos y resultados están en [la evidencia de F0](pruebas/evidencias/f0_versiones.md).
 - Antes del arranque, los puertos de base `55433`, `57018`, `57688` y el puerto previsto de API `8001` estaban libres. F0 no levanta ninguna API.
 
-## F1 — Propuesta E1 en revisión
+## F1 — Propuesta E1 aprobada
 
 - El plan de F1 se aprobó antes de redactar la [propuesta](propuesta.md). La ficha incluye la justificación preliminar de los motores y casos sintéticos del dominio.
 - Consulte el [cotejo y los resultados documentales](pruebas/evidencias/f1_revision.md). No se ejecutaron operaciones contra las bases ni se modificó el entorno de F0.
-- **Para reanudar:** se necesita aprobación explícita de E1 antes de preparar el plan de F2. La ejecución de F2 requiere después su propia aprobación.
+- E1 y el plan de F2 recibieron aprobaciones explícitas por separado.
+
+## F2 — Modelado E2 en revisión
+
+- El [modelo conceptual](modelos/conceptual.md) se desglosa en los modelos [relacional](modelos/relacional.md), [documental](modelos/documental.md) y [de grafo](modelos/grafo.md). El [diccionario](modelos/diccionario_datos.md) y las [reglas del dominio](modelos/reglas_dominio.md) reúnen las referencias y responsabilidades.
+- La [evidencia de F2](pruebas/evidencias/f2_revision.md) corresponde al cotejo documental, no a pruebas de bases ni a una implementación.
+- **Para reanudar:** obtener la aprobación de E2 antes de preparar el plan de F3. No se han ejecutado cambios de arquitectura, Docker o persistencia.
 
 ## Decisiones y pendientes
 
