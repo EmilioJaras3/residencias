@@ -165,3 +165,17 @@ Tu tarea es tomar la plantilla `Plantilla póster.pptx` adjunta y reemplazar el 
 La pertinencia tecnologica se sustenta en el principio de persistencia poliglota [6], que establece que cada motor debe usarse para lo que mejor resuelve: relacional para estado transaccional, documental para contenido flexible y grafos para relaciones. La consistencia eventual entre motores se logra mediante el patron de outbox transaccional [7], cuya efectividad ha sido documentada en sistemas distribuidos [8][9]. La arquitectura por capas sigue las recomendaciones de [10].
 
 Si algún texto es muy largo para el espacio disponible, resume sin perder los datos clave (números, nombres, resultados). Prioriza: título, resumen, resultados y evidencias.
+
+
+---
+
+## Instrucciones del profesor (OBLIGATORIAS para el diseno del poster)
+
+1. **Planteamiento del problema:** puede representarse con una imagen/diagrama. No repetir informacion textual. Usar una figura que resuma la situacion problematica.
+2. **Decisiones tecnologicas:** si mantenerlas (son importantes para la justificacion).
+3. **Graficas:** incluir diagramas de arquitectura, flujos y resultados.
+4. **Resultados:** incluir resultados cuantificados.
+5. **Resultados de pruebas:** telegrafiados (concisos, en viñetas, sin texto largo). Ejemplo: "56/56 pruebas OK; concurrencia: 1 commit + 1 RR001; falla parcial: diff detecta, reconcile repara."
+6. **Metodologia:** describir que se hizo (proceso, no comandos). No usar lenguaje de comandos ni codigo. En lugar de "fn_crear_asignacion bloquea el proyecto (FOR UPDATE)", escribir: "La creacion de una asignacion bloquea el proyecto para validar estudiante activo, proyecto abierto, asignacion unica y cupo disponible, con errores de dominio RR001 a RR004."
+7. **Justificacion:** buscar informacion externa o un estudio que justifique el proyecto y la metodologia. Usar las referencias [6] a [10] proporcionadas (Fowler, Richardson, Kleppmann, Newman).
+8. **No repetir informacion** entre secciones.
