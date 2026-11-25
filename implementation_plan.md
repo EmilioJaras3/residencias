@@ -1,21 +1,27 @@
-# Plan de implementación — F0: entorno y esqueleto
+# Plan de implementación — F1: propuesta de aplicación (E1)
+
+**Estado:** plan aprobado por el usuario. F1 autorizada; F2 no autorizada.
 
 ## Objetivo
 
-Dejar tres motores saludables en un proyecto Compose nuevo, con un repositorio reproducible y evidencia de versiones. F0 no introduce modelos, datos, dependencias del backend ni una interfaz.
+Delimitar qué problema resuelve RedResidencias UPCH para residencias profesionales y servicio social y demostrar qué capacidad se perdería sin cada modelo de datos. Se mantienen el equipo de una persona, Python/FastAPI como stack propuesto y el puerto previsto `8001`; F1 no modifica el entorno de F0.
 
 ## Pasos
 
-1. Confirmar Docker, Compose, Python y Git. Comprobar puertos de host de las bases y de la futura API sin iniciar un servidor API.
-2. Crear la estructura de §6 y §10 en este repositorio. Documentar supuestos, estado y alcance de la fase. Mantener las credenciales efectivas en un `.env` local ignorado.
-3. Definir un proyecto Compose independiente con tres volúmenes propios, imágenes locales fijadas por tag y digest, puertos de loopback y healthchecks de cliente autenticado.
-4. Validar Compose, iniciar solo este proyecto sin descargas ni build y comprobar sus tres estados. Consultar `SHOW server_version`, `db.version()` y `CALL dbms.components()`.
-5. Registrar las salidas reales, anotar diferencias con la guía y guardar un commit local convencional de F0. Detener el avance hasta recibir aprobación de F1.
+1. Redactar `docs/propuesta.md` con los ocho puntos de §4.1: nombre, problema, usuarios, objetivo, alcance y exclusiones, operaciones principales, datos necesarios y justificación de los tres modelos.
+2. Elaborar cuatro ejemplos sintéticos, cada uno con entrada, resultado esperado y un caso límite relevante:
+   - **Relacional:** asignación con cupo y exclusión de una segunda asignación activa; explicitar el resultado esperado cuando dos estudiantes compiten por el último cupo y cuándo procede el rollback.
+   - **Documental:** expediente con reportes anidados y rúbricas variables según empresa y carrera.
+   - **Grafo:** recomendación por competencias y ruta de contacto más corta entre estudiante, egresado y empresa.
+   - **Integrado:** perfil que reúne asignación, expediente y recomendaciones con una sola respuesta; indicar cómo distinguir datos ausentes de una fuente no disponible.
+3. Responder la pregunta de §4.2 para cada motor: qué capacidad concreta se pierde o se vuelve claramente menos adecuada si se elimina. Seguir las responsabilidades del dominio, no la lista de tecnologías.
+4. Incluir en la propuesta una matriz **preliminar** de datos, operaciones, reglas y evidencia prevista por motor (§5.1). Distinguir la identidad y el estado oficiales de los documentos y relaciones que tienen dueño propio, sin fijar tablas ni contratos de sincronización. Mantener el objetivo de cubrir las cuatro operaciones CRUD por motor en fases posteriores.
+5. Registrar supuestos nuevos en `docs/supuestos.md`. Mantener abierta la diferencia de §7.7: el PDF exige una interfaz funcional para los usuarios y el encargo propone `/docs` y una colección de peticiones. No presentar la equivalencia como aprobada ni construir una interfaz en F1.
 
-## Criterios de aceptación
+## Verificación y cierre, después de ejecutar F1
 
-- PostgreSQL, MongoDB y Neo4j aparecen como saludables y contestan las consultas de versión.
-- Los puertos son distintos de los de otros proyectos. No se publican credenciales ni se efectúan operaciones remotas.
-- El esqueleto está versionado, la evidencia es de esta fase y no existe código de negocio.
+- Cotejar `docs/propuesta.md` con §§4.1, 4.2, 5.1 y 7.1 de la guía. La ficha debe tener ocho puntos, exclusiones explícitas, tres justificaciones funcionales, una operación integrada y la matriz preliminar.
+- Registrar el cotejo y la salida real de `git diff --check` en `docs/pruebas/evidencias/f1_revision.md`. Esta revisión acredita documentación, no ejecución de operaciones.
+- Actualizar `task.md`, `docs/estado.md` y `walkthrough.md`, y detenerse para aprobación de E1. No iniciar F2.
 
-**Riesgo de entorno:** otros proyectos pueden usar el mismo motor Docker. Se utilizan un nombre Compose, puertos y volúmenes independientes, y no se opera sobre contenedores ajenos.
+**Fuera de F1:** modelos definitivos, diagrama de arquitectura, código, esquemas, carga, cambios en Docker, pruebas de motores e interfaz.

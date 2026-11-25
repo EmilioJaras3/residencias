@@ -1,11 +1,11 @@
-# Entorno verificado — F0
+# Propuesta de aplicación — F1
 
-RedResidencias UPCH cuenta con un repositorio y tres servicios de datos locales independientes, sin código de negocio ni datos semilla.
+El [Entregable 1](docs/propuesta.md) delimita residencias profesionales y servicio social. Explica qué operación necesita cada motor y cómo se combinaría la información en el perfil de un estudiante.
 
-1. **Preflight:** Docker 29.6.2, Compose 5.3.1 y Python 3.13.7. Los cuatro puertos propuestos estaban libres antes del arranque.
-2. **Arranque:** `docker compose up -d` con `--no-build --pull never --wait` reportó tres servicios saludables. Los puertos de las bases solo se publican en `127.0.0.1`.
-3. **Versiones autenticadas:** PostgreSQL 16.13, MongoDB 8.0.38 y Neo4j 2026.10.2 Community. `CALL dbms.components()` reportó soporte de Cypher 5 y 25.
+1. **Ficha:** revise problema, usuarios, alcance y exclusiones.
+2. **Suficiencia:** compruebe que las operaciones de cupo, expediente y relaciones no hacen intercambiables los tres motores. Los cuatro casos son sintéticos y no se ejecutaron.
+3. **Responsabilidades:** revise las fuentes y la matriz preliminar; todavía no se fijaron modelos ni esquemas.
 
-[Comandos y salidas observadas](docs/pruebas/evidencias/f0_versiones.md) · [Estado y reanudación](docs/estado.md)
+[Evidencia documental de F1](docs/pruebas/evidencias/f1_revision.md) · [Evidencia del entorno de F0](docs/pruebas/evidencias/f0_versiones.md) · [Estado y reanudación](docs/estado.md)
 
-**Puerta:** no se inició F1. Esta evidencia acredita el entorno, no los modelos, las operaciones ni la integración.
+**Puerta:** apruebe E1 antes de iniciar el plan de F2. La equivalencia de `/docs` con el requisito de interfaz de la guía sigue pendiente.
