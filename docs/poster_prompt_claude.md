@@ -138,6 +138,12 @@ Valoración: se cumplieron los objetivos de F0 a F7. Limitaciones identificadas:
 
 ---
 
+[6] M. Fowler, "Polyglot Persistence", martinfowler.com, 2011. https://martinfowler.com/bliki/PolyglotPersistence.html
+[7] C. Richardson, "Transactional Outbox Pattern", microservices.io. https://microservices.io/patterns/data/transactional-outbox.html
+[8] M. Kleppmann, "Designing Data-Intensive Applications", O'Reilly, 2017, ISBN 978-1449373320.
+[9] C. Richardson, "Microservices Patterns", Manning, 2018, ISBN 978-1617294549.
+[10] S. Newman, "Building Microservices", 2nd ed., O'Reilly, 2021, ISBN 978-1492033531.
+
 ## QR del repositorio
 
 [Insertar aquí el código QR con el enlace al repositorio del proyecto]
@@ -152,5 +158,8 @@ Este documento contiene todo el contenido organizado por sección de la plantill
 Tu tarea es tomar la plantilla `Plantilla póster.pptx` adjunta y reemplazar el texto placeholder de cada recuadro por el contenido correspondiente de este documento, manteniendo el diseño, fuentes, colores y posiciones de la plantilla. 
 
 **NO generes una imagen y la pegues.** El resultado debe ser un PPTX editable donde cada sección sea un cuadro de texto editable.
+
+
+La pertinencia tecnologica se sustenta en el principio de persistencia poliglota [6], que establece que cada motor debe usarse para lo que mejor resuelve: relacional para estado transaccional, documental para contenido flexible y grafos para relaciones. La consistencia eventual entre motores se logra mediante el patron de outbox transaccional [7], cuya efectividad ha sido documentada en sistemas distribuidos [8][9]. La arquitectura por capas sigue las recomendaciones de [10].
 
 Si algún texto es muy largo para el espacio disponible, resume sin perder los datos clave (números, nombres, resultados). Prioriza: título, resumen, resultados y evidencias.
