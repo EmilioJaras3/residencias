@@ -88,8 +88,12 @@ def main() -> int:
     print("[5] Reconciliando...")
     rec = client.post("/api/outbox/reconcile", headers=headers).json()
     print(f"    repaired={rec['repaired']}")
-    time.sleep(8)
-    diff2 = client.get("/api/outbox/diff", headers=headers).json()
+    # wait for reconcile to take effect (retry instead of fixed sleep)
+    for _ in range(10):
+        time.sleep(2)
+        diff2 = client.get("/api/outbox/diff", headers=headers).json()
+        if diff2.get("ok"):
+            break
     print(f"    diff después: missing={len(diff2['missing_in_derived'])} extra={len(diff2['extra_in_derived'])} ok={diff2['ok']}")
 
     # cleanup project

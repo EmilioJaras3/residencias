@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [f4-databases, main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: redresidencias
+          POSTGRES_USER: redresidencias
+          POSTGRES_PASSWORD: redresidencias
+        ports: ["55433:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mongo:
+        image: mongo:8
+        ports: ["57018:27017"]
+      neo4j:
+        image: neo4j:2026.10.2
+        env:
+          NEO4J_AUTH: neo4j/redresidencias
+        ports: ["57688:7687"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/bootstrap.py
+        env:
+          POSTGRES_PORT: "55433"
+          POSTGRES_PASSWORD: redresidencias
+          MONGO_PORT: "57018"
+          MONGO_PASSWORD: redresidencias
+          NEO4J_PORT: "57688"
+          NEO4J_PASSWORD: redresidencias
+          SEED_PASSWORD: RedResidencias2026!
+      - run: python -m pytest database backend/tests -q
+        env:
+          POSTGRES_PORT: "55433"
+          POSTGRES_PASSWORD: redresidencias
+          MONGO_PORT: "57018"
+          MONGO_PASSWORD: redresidencias
+          NEO4J_PORT: "57688"
+          NEO4J_PASSWORD: redresidencias
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: cd frontend && npm ci && npm run build

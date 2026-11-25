@@ -11,8 +11,8 @@ router = APIRouter(prefix="/api/projects", tags=["projects"])
 
 
 @router.get("")
-def list_projects(empresa_id: str | None = None, estado: str | None = None, user=Depends(get_current_user)):
-    return R.list_proyectos(empresa_id, estado)
+def list_projects(empresa_id: str | None = None, estado: str | None = None, limit: int | None = None, offset: int = 0, user=Depends(get_current_user)):
+    return R.list_proyectos(empresa_id, estado, limit, offset)
 
 
 @router.get("/{pid}")

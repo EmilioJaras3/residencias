@@ -200,7 +200,7 @@ def delete_asesor(aid: str) -> bool:
 
 
 # ---- estudiantes ----
-def list_estudiantes(carrera_id: str | None = None, estado: str | None = None) -> list[dict]:
+def list_estudiantes(carrera_id: str | None = None, estado: str | None = None, limit: int | None = None, offset: int = 0) -> list[dict]:
     q = "SELECT id, matricula, nombre, carrera_id, estado FROM estudiante WHERE TRUE"
     params: list = []
     if carrera_id:
@@ -210,6 +210,9 @@ def list_estudiantes(carrera_id: str | None = None, estado: str | None = None) -
         q += " AND estado=%s"
         params.append(estado)
     q += " ORDER BY matricula"
+    if limit is not None:
+        q += " LIMIT %s OFFSET %s"
+        params.extend([limit, offset])
     return fetch_all(q, params)
 
 
@@ -261,7 +264,7 @@ def delete_estudiante(sid: str) -> bool:
 
 
 # ---- proyectos ----
-def list_proyectos(empresa_id: str | None = None, estado: str | None = None) -> list[dict]:
+def list_proyectos(empresa_id: str | None = None, estado: str | None = None, limit: int | None = None, offset: int = 0) -> list[dict]:
     q = "SELECT id, nombre, modalidad, cupo, empresa_id, estado FROM proyecto_residencia WHERE TRUE"
     params: list = []
     if empresa_id:
@@ -271,6 +274,9 @@ def list_proyectos(empresa_id: str | None = None, estado: str | None = None) -> 
         q += " AND estado=%s"
         params.append(estado)
     q += " ORDER BY nombre"
+    if limit is not None:
+        q += " LIMIT %s OFFSET %s"
+        params.extend([limit, offset])
     return fetch_all(q, params)
 
 

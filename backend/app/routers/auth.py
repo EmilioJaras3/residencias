@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
+from backend.app.config import COOKIE_SECURE
 from backend.app.deps import csrf_protect, get_current_user
 from backend.app.models import LoginRequest, LoginResponse, UserOut
 from backend.app.services.auth import login, logout
@@ -15,8 +16,8 @@ def do_login(body: LoginRequest, response: Response):
     if result is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="credenciales inválidas")
     token, csrf, user = result
-    response.set_cookie("rr_session", token, httponly=True, samesite="lax", secure=False, max_age=8 * 3600)
-    response.set_cookie("rr_csrf", csrf, httponly=False, samesite="lax", secure=False, max_age=8 * 3600)
+    response.set_cookie("rr_session", token, httponly=True, samesite="lax", secure=COOKIE_SECURE, max_age=8 * 3600)
+    response.set_cookie("rr_csrf", csrf, httponly=False, samesite="lax", secure=COOKIE_SECURE, max_age=8 * 3600)
     return LoginResponse(user=UserOut(**user), csrf_token=csrf)
 
 

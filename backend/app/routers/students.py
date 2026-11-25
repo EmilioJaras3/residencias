@@ -10,8 +10,8 @@ router = APIRouter(prefix="/api/students", tags=["students"])
 
 
 @router.get("")
-def list_students(carrera_id: str | None = None, estado: str | None = None, user=Depends(get_current_user)):
-    return R.list_estudiantes(carrera_id, estado)
+def list_students(carrera_id: str | None = None, estado: str | None = None, limit: int | None = None, offset: int = 0, user=Depends(get_current_user)):
+    return R.list_estudiantes(carrera_id, estado, limit, offset)
 
 
 @router.get("/{sid}")
