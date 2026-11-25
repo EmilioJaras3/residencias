@@ -1,0 +1,17 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Python artifacts (for future phases)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Test and editor artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
