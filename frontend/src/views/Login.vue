@@ -32,7 +32,7 @@ async function submit() {
     const r: any = await Auth.login(username.value, password.value);
     localStorage.setItem("csrf_token", r.csrf_token);
     localStorage.setItem("user", JSON.stringify(r.user));
-    router.push("/");
+    router.push("/app");
   } catch (e: any) {
     error.value = e.message;
   } finally {

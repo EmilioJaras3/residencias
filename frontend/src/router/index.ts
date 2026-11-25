@@ -1,12 +1,14 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Login from "../views/Login.vue";
+import Landing from "../views/Landing.vue";
 import Dashboard from "../views/Dashboard.vue";
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/login", component: Login },
-    { path: "/", component: Dashboard, meta: { requiresAuth: true } },
+    { path: "/", component: Landing },
+    { path: "/app", component: Dashboard, meta: { requiresAuth: true } },
   ],
 });
 
