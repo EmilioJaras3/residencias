@@ -2,14 +2,14 @@
 
 ## Instrucción principal
 
-Eres un asistente que va a generar un póster académico en formato **PPTX editable** a partir de la plantilla `Plantilla póster.pptx` que te adjunto. 
+Eres un asistente que va a generar un póster académico en formato **PPTX editable**.
 
 **Reglas obligatorias:**
-1. Usa la plantilla PPTX adjunta como base. NO generes una imagen y la pegues. Todo el texto debe quedar en cuadros de texto editables de PowerPoint.
-2. Respeta la estructura y el diseño de la plantilla (colores, fuentes, tamaños, posiciones de los recuadros). Solo reemplaza el texto placeholder por el contenido de este documento.
+1. El póster debe ser un archivo PPTX con texto en cuadros de texto editables. NO generes una imagen y la pegues. Todo el texto debe quedar editable en PowerPoint.
+2. Usa como referencia de diseño y estructura la plantilla `Plantilla póster.pdf` que te adjunto (es la plantilla oficial del ETEIA). Recrea su layout (secciones, posiciones, proporciones) como slide editable con python-pptx o equivalente. Si el usuario te proporciona una versión .pptx de la plantilla, úsala directamente y solo reemplaza el texto placeholder.
 3. No inventes datos: todo el contenido debe derivarse de la información proporcionada aquí, que proviene de los entregables y evidencias del proyecto.
 4. El título debe ser propio y reflejar la contribución del proyecto, no solo listar tecnologías.
-5. Incluye un código QR con el enlace al repositorio (genera el QR como imagen insertada, o deja un placeholder claro para que el usuario lo inserte).
+5. Incluye un código QR con el enlace al repositorio (genera el QR como imagen insertada, o deja un placeholder claro).
 6. Guarda el archivo como `RedResidencias_UPCH_Poster.pptx`.
 
 ---
