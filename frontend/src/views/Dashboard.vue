@@ -1,14 +1,22 @@
 <template>
-  <div class="app">
-    <header>
-      <strong>RedResidencias UPCH</strong>
-      <span v-if="user">{{ user.username }} ({{ user.rol }})</span>
-      <button @click="logout">Salir</button>
+  <div class="shell">
+    <header class="glass topbar">
+      <div class="brand">
+        <span class="logo">RR</span>
+        <div>
+          <div class="brand-title">RedResidencias UPCH</div>
+          <div class="brand-sub">Gestión de residencias y servicio social</div>
+        </div>
+      </div>
+      <div class="user">
+        <span v-if="user">{{ user.username }} · {{ user.rol }}</span>
+        <button class="btn" @click="logout">Salir</button>
+      </div>
     </header>
-    <nav>
+    <nav class="glass tabs">
       <button v-for="t in tabs" :key="t" @click="tab = t" :class="{ active: tab === t }">{{ t }}</button>
     </nav>
-    <main>
+    <main class="content glass">
       <Students v-if="tab === 'Estudiantes'" />
       <Projects v-if="tab === 'Proyectos'" />
       <Assignments v-if="tab === 'Asignaciones'" />
@@ -44,17 +52,24 @@ function logout() {
 }
 </script>
 
-<style>
-.app { font-family: system-ui; }
-header { display: flex; gap: 16px; align-items: center; padding: 12px 16px; background: #1f3864; color: #fff; }
-header button { margin-left: auto; }
-nav { display: flex; gap: 4px; padding: 8px; background: #eef; }
-nav button { padding: 6px 12px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
-nav button.active { background: #1f3864; color: #fff; }
-main { padding: 16px; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
-input, select { padding: 6px; margin: 4px; }
-button.primary { background: #1f3864; color: #fff; border: none; padding: 6px 12px; cursor: pointer; }
-.err { color: #b00; }
+<style scoped>
+.shell { max-width: 1180px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #070b1a; font-weight: 800; display: grid; place-items: center;
+}
+.brand-title { font-weight: 700; font-size: 16px; }
+.brand-sub { color: var(--muted); font-size: 12px; }
+.user { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 6px; padding: 8px; overflow-x: auto; }
+.tabs button {
+  padding: 8px 14px; border: 1px solid var(--border); background: transparent;
+  color: var(--text); border-radius: 10px; cursor: pointer; white-space: nowrap;
+  transition: background .15s;
+}
+.tabs button.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070b1a; border-color: transparent; }
+.content { padding: 20px; min-height: 400px; }
 </style>
