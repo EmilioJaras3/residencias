@@ -17,6 +17,17 @@ Los tamaños y la nulabilidad se precisan en la tabla de atributos del [modelo r
 | `asignacion.estudiante_id`, `proyecto_id`, asesores, `estado`, `fecha_asignacion` | UUID de estudiante, proyecto y asesores, estado enumerado y fecha civil de la asignación. Conserva el historial del vínculo. | PostgreSQL; RD-01/02/04/05/06/07. `expediente.pg_id` referencia `asignacion.id`; no copia estado. |
 | `competencia.codigo`, `nombre`, `activa` | Código y nombre de texto; booleano de disponibilidad en el catálogo oficial. | PostgreSQL para catálogo/UUID; Neo4j para relaciones de posesión y requisitos. RD-01/02/10/11. |
 
+## Autenticación y autorización técnica PostgreSQL
+
+Estas dos relaciones no son tablas de dominio: no reciben `identidad.tipo`, no comparten UUID con el dominio y no se proyectan ni duplican en MongoDB o Neo4j. Son recomendaciones de E2, no implementación verificada.
+
+| Entidad/campo | Tipo lógico y significado | Autoridad / regla |
+|---|---|---|
+| `cuenta_usuario.id`, `identificador_login`, `password_hash`, `rol`, `activa`, `creado_en` | UUID local del subsistema auth; login persistido como valor canónico normalizado y único (no existe una segunda columna normalizada); hash adaptativo de contraseña (sin contraseña en claro); rol enumerado cerrado `ESTUDIANTE`/`COORDINACION`/`ASESOR`; estado y alta. | PostgreSQL; RD-13. `password_hash` nunca se devuelve a UI/logs. OWASP recomienda hashing adaptativo, con Argon2id como preferencia documentada. |
+| `cuenta_usuario.estudiante_id`, `asesor_id` | FK nullable al tipo de dominio correspondiente; una y solo una según rol Estudiante/Asesor, ambas nulas para Coordinación; unicidad por FK establece 0..1 cuenta por persona y exactamente 1 persona por cuenta enlazada. | PostgreSQL; RD-13. No FK para Coordinación; no asociación ambigua ni cuenta multirol. |
+| `sesion_usuario.id`, `cuenta_id`, `token_digest`, `creada_en`, `expira_en`, `revocada_en` | UUID local y PK; FK de dueño; digest de token aleatorio opaco; creación, expiración y revocación. | PostgreSQL; RD-13. Nunca cookie secret/token de sesión en claro. Validar estado activo de cuenta y sesión vigente/revocada en cada solicitud. |
+| Política de autorización (sin entidad de dominio) | Perfil y acción sobre tipo/ID de objeto y relación de ownership/asignación. | Servicio/API valida denegación por defecto y derecho por operación/objeto en cada solicitud; UI no decide autoridad. RD-14. |
+
 Todos los `_id` de entidades son UUID. Cada tabla tipada fija su discriminador y referencia `(id,tipo)`; `entidad.id` de Neo4j representa el UUID como texto minúsculo. `rubrica_ref` es la referencia histórica compuesta `(empresa_id,carrera_id,version_rubrica)`: empresa/carrera son UUID PG; versión es entero positivo propio de Mongo.
 
 ## Contenido MongoDB
@@ -50,6 +61,8 @@ Los IDs anidados `id_reporte`/`id_evaluacion` son cadenas Mongo opacas no vacía
 | Entidad, subcontenido o arista | Presencia/campos replicados | Fuente de verdad | Motivo | Reglas |
 |---|---|---|---|---|
 | Identidad tipada | PG: `id,tipo`; Mongo: solo referencias enumeradas abajo; Neo4j: `entidad.id` | PG | UUID compartido; discriminador evita cruce de subtipos. | RD-01 |
+| `cuenta_usuario`, `sesion_usuario` | Solo PostgreSQL; ningún campo en MongoDB/Neo4j | PostgreSQL | Registros de login, rol cerrado, vinculación opcional al dominio y sesiones revocables son técnicos; evitar duplicación y proyección de secretos. | RD-13/14 |
+| Autorización y ownership | Verificación en API/backend en cada operación; sin representación de grants en motores externos | PostgreSQL más política de servicio propuesta | Autenticar no implica autorizar; verificar el objeto propio/asignado/administrable antes de leer o mutar y denegar por defecto. | RD-14 |
 | Carrera | PG: registro; Mongo: `rubrica_ref.carrera_id`, `versiones[].carrera_id`; Neo4j: ninguno | PG | Contexto de rúbrica sin copiar catálogo. | RD-01/02/09 |
 | Estudiante | PG: registro; Mongo: ninguno; Neo4j: UUID en nodo `estudiante`, etiqueta `egresado` derivada | PG | Contacto/recomendación por ID; estado oficial no se duplica. | RD-01/02/03/10 |
 | Asesor | PG: registro; Mongo: `evaluaciones[].asesor_id`; Neo4j: ninguno | PG | Referir autor sin duplicar rol/atributos. | RD-01/02/06 |

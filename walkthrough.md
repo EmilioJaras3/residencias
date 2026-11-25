@@ -1,11 +1,17 @@
-# Tres modelos, un solo dominio — F2
+# E3 — Arquitectura, UI y tecnologías
 
-El Entregable 2 describe un mismo conjunto de identidades, reglas y responsabilidades desde tres modelos. Todavía no se han creado esquemas ni ejecutado consultas en las bases.
+El Entregable 3 propone una sola aplicación con UI web completa conectada por API a tres repositorios especializados. La interfaz entra en alcance por autorización del 2026-11-24; `/docs` queda como referencia de API.
 
-1. **Modelo común:** revise las entidades y relaciones en el [diagrama conceptual](docs/modelos/conceptual.md).
-2. **Modelos lógicos:** coteje el cupo en el [relacional](docs/modelos/relacional.md), los reportes y rúbricas en el [documental](docs/modelos/documental.md) y los recorridos en el [grafo](docs/modelos/grafo.md).
-3. **Coherencia:** use la matriz del [diccionario](docs/modelos/diccionario_datos.md) y las [reglas](docs/modelos/reglas_dominio.md) para revisar qué dato se referencia, dónde se decide y qué significa una respuesta sin datos o con una fuente indisponible.
+1. **Arquitectura:** revisá el flujo cliente/UI → REST API → controladores → servicios → repositorio por motor. Cada sección de datos conserva fuente y estado.
+2. **Consistencia:** el diseño registra entidad y evento outbox en la misma transacción PostgreSQL; luego proyecta referencias derivadas con reintentos limitados. Un fallo secundario se presenta como parcial, no como éxito completo.
+3. **Tecnologías:** compará la UI, FastAPI y drivers con la matriz ponderada y documentación oficial. Las versiones se decidirán antes de instalar; no se instaló nada en F3.
+4. **Acceso UI:** E2 revisada fue aprobada explícitamente («si») el 2026-11-25. Estudiante, Coordinación y Asesor inician sesión individual; el servidor valida rol, operación y ownership/asignación en cada solicitud. La UI usa cookie same-origin `HttpOnly`, `Secure`, `SameSite` explícito y protecciones CSRF/origen. La clave API es independiente, server-side y exclusiva de sincronización máquina a máquina de proyecciones derivadas; no habilita UI ni CRUD personal. `/docs` queda como referencia API.
 
-[Evidencia documental de F2](docs/pruebas/evidencias/f2_revision.md) · [Propuesta E1 aprobada](docs/propuesta.md) · [Estado y reanudación](docs/estado.md)
+**Puerta:** E3 está reanudada, actualizada con E2 aprobada y espera aprobación explícita. No se inició F4; no hay ejecución de API, DDL, bases ni UI. Revisá la [evidencia documental](docs/pruebas/evidencias/f3_revision.md), la [arquitectura](docs/arquitectura.md) y las [decisiones](docs/decisiones-tecnologicas.md).
 
-**Puerta:** se necesita aprobar E2 antes de planificar F3. La equivalencia de `/docs` con el requisito de interfaz de la guía sigue pendiente.
+
+## Puerta reabierta — E2, 2026-11-25
+
+El usuario autorizó «si autorizaas tambien cuentas y permisos para esos perfilesz» y luego aprobó la E2 revisada con «si». PostgreSQL es único dueño de cuentas/roles/sesiones técnicas, excluidas de `identidad`; las sesiones revocables y la autorización server-side siguen RD-13/RD-14. Esto es diseño documental, no implementación verificada.
+
+E3 se reanudó y sus documentos ahora reflejan login/cookie segura/CSRF, permisos exactos por rol y clave de servicio limitada a sync derivado. E3 aún requiere aprobación explícita; F4 permanece cerrada. No se cambió código, bases, Docker ni dependencias.
