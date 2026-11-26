@@ -16,6 +16,11 @@ def h2(text):
     pdf.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
 
+def h3(text):
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(0, 6, text, new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(1)
+
 def p(text):
     pdf.set_font("Helvetica", "", 10)
     pdf.multi_cell(190, 5, text)
@@ -29,11 +34,12 @@ title("RedResidencias UPCH - Documentacion completa del proyecto")
 
 p("Aplicacion web para gestionar residencias profesionales y servicio social. "
   "Una sola aplicacion conectada por API a tres repositorios especializados: "
-  "PostgreSQL (fuente de verdad), MongoDB (expedientes y rubricas) y Neo4j (competencias y contactos).")
+  "PostgreSQL (fuente de verdad), MongoDB (expedientes y rubricas) y Neo4j (competencias y contactos). "
+  "Desarrollado como proyecto integrador de Ingenieria de Datos en la Universidad Politecnica de Chiapas.")
 
 h2("1. Objetivo")
-p("Permitir que estudiantes, asesores y coordinacion gestionen residencias y servicio social "
-  "con trazabilidad entre identidad, expedientes documentales y red de contactos, "
+p("Permitir que estudiantes, asesores y coordinacion gestionen residencias profesionales "
+  "y servicio social con trazabilidad entre identidad, expedientes documentales y red de contactos, "
   "manteniendo coherencia entre tres bases de datos heterogeneas mediante un outbox transaccional.")
 
 h2("2. Stack tecnologico")
@@ -43,6 +49,7 @@ bullet("Bases: PostgreSQL 16.13, MongoDB 8.0.38, Neo4j 2026.10.2 Community.")
 bullet("Pruebas: pytest (56 casos: 38 de base + 8 de API + 4 E2E Playwright + 6 unitarios).")
 bullet("Infraestructura: Docker Compose aislado, puertos 55433/57018/57688/8001/5173.")
 bullet("CI/CD: GitHub Actions (pytest + build frontend).")
+bullet("Repositorio: https://github.com/EmilioJaras3/residencias")
 
 h2("3. Arquitectura")
 p("Capas: UI (Vue) -> REST API (FastAPI) -> servicios -> repositorios por motor -> bases. "
@@ -53,17 +60,18 @@ p("Capas: UI (Vue) -> REST API (FastAPI) -> servicios -> repositorios por motor 
   "RBAC por rol (ESTUDIANTE, COORDINACION, ASESOR).")
 
 h2("4. Bases de datos")
-h2("4.1 PostgreSQL")
-p("11 tablas: identidad, carrera, empresa, competencia, estudiante, asesor, proyecto_residencia, "
-  "asignacion, cuenta_usuario, sesion_usuario, outbox_events. Funcion fn_crear_asignacion con "
-  "SELECT ... FOR UPDATE, validacion de cupo, unicidad activa (indice parcial) y errores de dominio "
-  "RR001 (cupo agotado), RR002 (asignacion duplicada), RR003 (proyecto cerrado/inexistente), "
-  "RR004 (estudiante/asesor invalido). 17 FK, 20 checks nombrados, 26 indices.")
-h2("4.2 MongoDB")
-p("Colecciones expediente y catalogo_rubricas con validadores $jsonSchema estrictos "
+h3("4.1 PostgreSQL - 11 tablas")
+p("identidad, carrera, empresa, competencia, estudiante, asesor, proyecto_residencia, "
+  "asignacion, cuenta_usuario, sesion_usuario, outbox_events. "
+  "Funcion fn_crear_asignacion con SELECT ... FOR UPDATE, validacion de cupo, unicidad activa "
+  "(indice parcial) y errores de dominio RR001 (cupo agotado), RR002 (asignacion duplicada), "
+  "RR003 (proyecto cerrado/inexistente), RR004 (estudiante/asesor invalido). "
+  "17 FK, 20 checks nombrados, 26 indices.")
+h3("4.2 MongoDB - 2 colecciones")
+p("expediente y catalogo_rubricas con validadores $jsonSchema estrictos "
   "(validationAction: error, validationLevel: strict, additionalProperties: false) e indices unicos por pg_id. "
   "Actualizacion anidada con arrayFilters para editar evaluaciones sin alterar las demas.")
-h2("4.3 Neo4j")
+h3("4.3 Neo4j - 6 etiquetas, 5 relaciones")
 p("Restriccion de unicidad sobre entidad.id. Etiquetas: entidad, estudiante, egresado, empresa, "
   "proyecto_residencia, competencia. Relaciones: TIENE_COMPETENCIA, REQUIERE_COMPETENCIA, "
   "CONOCE_EGRESADO, VINCULADO_A, OFRECE_PROYECTO. Semilla: 12 entidades, 17 relaciones.")
@@ -92,7 +100,7 @@ h2("8. Semilla de datos")
 p("2 carreras, 3 estudiantes (Lucia ACTIVO, Mateo ACTIVO, Ana EGRESADO), 3 asesores, 2 empresas, "
   "3 proyectos (Seguimiento CERRADO, Monitoreo ABIERTO, Cartografia ABIERTO), 4 competencias, "
   "2 asignaciones (Lucia->Seguimiento ACTIVA, Ana->Cartografia FINALIZADA). "
-  "Grafo: Lucía y Mateo tienen SIG y muestreo; Ana tiene SIG y teledeteccion. "
+  "Grafo: Lucia y Mateo tienen SIG y muestreo; Ana tiene SIG y teledeteccion. "
   "Proyectos requieren: Seguimiento SIG+gestion, Monitoreo SIG+muestreo, Cartografia SIG+teledeteccion. "
   "Mateo conoce a Ana; Ana vinculada a Andina. G-01: Monitoreo (2 coincidencias) antes que Cartografia (1).")
 
@@ -121,6 +129,24 @@ h2("12. Skills utilizadas")
 p("frontend-design (rediseño visual), find-skills (busqueda de skills de scroll/3D), "
   "generate_image (intento fallido por saldo). El resto fue ingenieria directa: backend, pruebas, "
   "scripts, DDL, validadores, documentacion y PDF.")
+
+h2("13. Fases del proyecto")
+p("F0: Entorno (Docker, versiones). F1: Propuesta (4 casos de uso). F2: Modelado (3 motores, RD-01 a RD-14). "
+  "F3: Arquitectura (capas, outbox, decisiones). F4: Bases (DDL, validadores, semilla, 38 pruebas). "
+  "F5: Catalogo (19 operaciones). F6: Backend + UI (FastAPI, Vue, auth, OpenAPI). "
+  "F7: Integracion (falla parcial, rendimiento, E2E, informe final).")
+
+h2("14. Referencias")
+p("[1] PostgreSQL docs: https://www.postgresql.org/docs/\n"
+  "[2] MongoDB manual: https://www.mongodb.com/docs/manual/\n"
+  "[3] Neo4j docs: https://neo4j.com/docs/\n"
+  "[4] FastAPI: https://fastapi.tiangolo.com/\n"
+  "[5] Vue 3: https://vuejs.org/guide/\n"
+  "[6] Fowler, Polyglot Persistence: https://martinfowler.com/bliki/PolyglotPersistence.html\n"
+  "[7] Richardson, Transactional Outbox: https://microservices.io/patterns/data/transactional-outbox.html\n"
+  "[8] Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017\n"
+  "[9] Richardson, Microservices Patterns, Manning, 2018\n"
+  "[10] Newman, Building Microservices, 2nd ed., O'Reilly, 2021")
 
 pdf.output("docs/RedResidencias_UPCH.pdf")
 print("PDF generado: docs/RedResidencias_UPCH.pdf")
