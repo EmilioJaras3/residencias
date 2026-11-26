@@ -17,9 +17,9 @@ Genera un póster académico en formato **PPTX editable** a partir de la plantil
 - **Planteamiento del problema:** representar con imagen/diagrama. Si la imagen ya explica, NO repetir con texto.
 - **Decisiones tecnológicas:** mantener (son importantes).
 - **Gráficas:** incluir diagramas de arquitectura, flujos y resultados (barras, diagramas), no solo iconos.
-- **Resultados:** cuantificados + gráficas. Mayor prosa/narrativa, no todo telegrafiado.
-- **Resultados de pruebas:** telegrafiados (concisos, viñetas, sin texto largo).
-- **Metodología:** describir qué se hizo para obtener los resultados (proceso, no comandos ni código).
+- **Resultados:** cuantificados + gráficas. Usar prosa narrativa, no estilo telegráfico.
+- **Resultados de pruebas:** en prosa narrativa. Describir que se probo, que se encontro y que significa. Puede incluir viñetas pero con explicacion, no solo numeros sueltos.
+- **Metodologia:** describir que se hizo para obtener los resultados (proceso, no comandos ni codigo). Mayor prosa/narrativa, contar la historia del desarrollo.
 - **Justificación:** usar referencias externas (Fowler, Richardson, Kleppmann, Newman) que justifiquen el proyecto.
 - **No repetir información** entre secciones. Si una imagen ya explica algo, no duplicar.
 - **Diagrama de flujo de expedientes:** incluir cómo fluyen reportes y evaluaciones en MongoDB.
@@ -63,7 +63,7 @@ Decisiones: PostgreSQL (transaccional), MongoDB (semiestructurado), Neo4j (grafo
 ### Resultados
 Funcionalidades: CRUD por motor, flujos integrados, outbox diff/run/reconcile, auth RBAC, recomendación por competencias (G-01: Monitoreo 2 > Cartografía 1), ruta de contacto (Mateo->Ana->Andina, 2 saltos).
 
-Pruebas (telegrafiadas): 56/56 OK; concurrencia 1 commit + 1 RR001; falla parcial: diff detecta, reconcile repara, diff limpio; catálogo 19/19; API 10/10; p95 <=236 ms.
+Pruebas: 56 de 56 casos aprobados contra motores reales. Concurrencia: una sola asignacion exitosa y un rechazo RR001. Falla parcial: diff detecta la arista faltante, reconcile repara, diff limpio. Catalogo directo 19/19 OK, contra API 10/10 OK. Rendimiento p95 <= 236 ms.
 
 Aportes: primitiva transaccional con cupo concurrente, identidad tipada compartida, outbox con reparación automática, UI por rol.
 
