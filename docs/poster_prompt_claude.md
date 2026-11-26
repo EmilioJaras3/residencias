@@ -16,19 +16,32 @@ Eres un asistente que va a generar un póster académico en formato **PPTX edita
 
 1. **Planteamiento del problema:** representarlo con una imagen/diagrama. Si la imagen ya explica lo que quieres decir, NO repetir con texto. La imagen debe ser explicativa, no solo iconos. No repetir información entre texto e imagen.
 
-2. **Decisiones tecnológicas:** sí, mantenerlas (son importantes para la justificación). Describir las decisiones adoptadas en texto.
+2. **Decisiones tecnológicas:** sí, mantenerlas (son importantes para la justificación). Describir las decisiones adoptadas.
 
-3. **Gráficas:** incluir gráficas y diagramas explicativos (arquitectura, flujos, resultados). En la sección de Resultados poner gráficas de los resultados (barras, diagramas), no solo iconos ni solo texto.
+3. **Gráficas:** incluir gráficas y diagramas explicativos (arquitectura, flujos, resultados). En la sección de Resultados poner gráficas de los resultados (barras, diagramas), no solo iconos.
 
-4. **Resultados:** incluir resultados cuantificados acompañados de gráficas.
+4. **Resultados:** incluir resultados cuantificados acompañados de gráficas. Mayor prosa/narrativa, no todo telegrafiado.
 
 5. **Resultados de pruebas:** telegrafiados (concisos, en viñetas, sin texto largo). Ejemplo: "56/56 pruebas OK; concurrencia: 1 commit + 1 RR001; falla parcial: diff detecta, reconcile repara."
 
-6. **Metodología:** describir qué se hizo (el proceso seguido). No usar lenguaje de comandos ni código. En lugar de "fn_crear_asignacion bloquea el proyecto (FOR UPDATE)", escribir: "La creación de una asignación bloquea el proyecto para validar estudiante activo, proyecto abierto, asignación única y cupo disponible, con errores de dominio RR001 a RR004."
+6. **Metodología:** describir qué se hizo (el proceso seguido, cómo funciona y qué se hizo para obtener resultados). No usar lenguaje de comandos ni código. En lugar de "fn_crear_asignacion bloquea el proyecto (FOR UPDATE)", escribir: "La creación de una asignación bloquea el proyecto para validar estudiante activo, proyecto abierto, asignación única y cupo disponible, con errores de dominio RR001 a RR004."
 
 7. **Justificación:** buscar información externa o un estudio que justifique el proyecto y la metodología, junto con lo propio. Usar las referencias [6] a [10] (Fowler, Richardson, Kleppmann, Newman) que ya están en el documento. Citar fuentes reales y verificables.
 
 8. **No repetir información** entre secciones. Si una imagen ya explica algo, no duplicar con texto.
+
+### Instrucciones adicionales del profesor (feedback directo)
+
+- **Diagrama de flujo de expedientes:** incluir un diagrama que muestre cómo fluyen los reportes y evaluaciones en el expediente (MongoDB).
+- **Cómo se integró y decidió qué va:** explicar el proceso de integración y las decisiones de qué información va en cada motor.
+- **P95:** incluir la métrica p95 en los resultados de rendimiento.
+- **Resultados:** "encontramos tal cosa, se ve en este diagrama" - cada resultado debe referenciar un diagrama o gráfica.
+- **Indicar qué significa cada punto en las gráficas:** etiquetar ejes, leyendas y puntos de datos.
+- **Tablas de resultados de pruebas:** incluir una tabla (no solo viñetas) con los resultados de pruebas.
+- **No poner nada que no se pueda explicar:** solo incluir lo que el equipo puede defender oralmente.
+- **Menos telegrafiado, mayor prosa/narrativa:** usar párrafos narrativos en lugar de solo viñetas. El póster debe contar una historia.
+- **Metodología:** describir qué se hizo para obtener los resultados (proceso, no comandos).
+- **Nombres justificados a la izquierda:** alinear los nombres de los integrantes a la izquierda.
 
 ---
 
@@ -133,7 +146,7 @@ Aportes principales:
 
 Valoración: se cumplieron los objetivos de F0 a F7. Limitaciones identificadas: UI básica (sin validación avanzada ni tests E2E de flujos complejos), backend sincrónico (no escalable), sin paginación en la UI, CI/CD solo configurado, cookies Secure solo en producción (configurable).
 
-Incluir gráficas de resultados (barras de tiempos, diagrama de arquitectura, flujo de outbox).
+Incluir gráficas de resultados (barras de tiempos, diagrama de arquitectura, flujo de outbox). Indicar qué significa cada punto en las gráficas. Incluir diagrama de flujo de expedientes (cómo fluyen los reportes y evaluaciones en MongoDB).
 
 ---
 
@@ -181,10 +194,16 @@ Tu tarea es tomar la plantilla `Plantilla póster.pptx` adjunta y reemplazar el 
 - Planteamiento del problema: representarlo con una imagen/diagrama. Si la imagen ya explica lo que quieres decir, NO repetir con texto. La imagen debe ser explicativa, no solo iconos.
 - Decisiones tecnológicas: sí, mantenerlas.
 - Gráficas: incluir diagramas de arquitectura, flujos y resultados (barras, diagramas), no solo iconos.
-- Resultados: incluir resultados cuantificados con gráficas.
+- Resultados: incluir resultados cuantificados con gráficas. Mayor prosa/narrativa.
 - Resultados de pruebas: telegrafiados (concisos, en viñetas, sin texto largo).
-- Metodología: describir qué se hizo (proceso, no comandos ni código).
+- Metodología: describir qué se hizo para obtener los resultados (proceso, no comandos ni código).
 - Justificación: usar las referencias [6] a [10] (Fowler, Richardson, Kleppmann, Newman) que ya están en el documento.
 - No repetir información entre secciones. Si una imagen ya explica algo, no duplicar con texto.
+- Incluir diagrama de flujo de expedientes (cómo fluyen los reportes y evaluaciones en MongoDB).
+- Explicar cómo se integró y decidió qué va en cada motor.
+- Indicar qué significa cada punto en las gráficas (etiquetar ejes, leyendas, puntos).
+- Incluir tablas de resultados de pruebas (no solo viñetas).
+- No poner nada que no se pueda explicar.
+- Nombres justificados a la izquierda.
 
 Si algún texto es muy largo para el espacio disponible, resume sin perder los datos clave (números, nombres, resultados). Prioriza: título, resumen, resultados y evidencias.
