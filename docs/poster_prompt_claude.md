@@ -1,4 +1,4 @@
-# PROMPT PARA CLAUDE — Generación del póster académico (PPTX editable)
+# PROMPT FINAL PARA CLAUDE — Generación del póster académico (PPTX editable)
 
 ## Instrucción principal
 
@@ -9,84 +9,78 @@ Eres un asistente que va a generar un póster académico en formato **PPTX edita
 2. Respeta la estructura y el diseño de la plantilla (colores, fuentes, tamaños, posiciones de los recuadros). Solo reemplaza el texto placeholder por el contenido de este documento.
 3. No inventes datos: todo el contenido debe derivarse de la información proporcionada aquí, que proviene de los entregables y evidencias del proyecto.
 4. El título debe ser propio y reflejar la contribución del proyecto, no solo listar tecnologías.
-5. Incluye un código QR con el enlace al repositorio (genera el QR como imagen insertada, o deja un placeholder claro para que el usuario lo inserte).
+5. Incluye el código QR adjunto (`qr_repositorio.png`) en el espacio destinado al QR, con el enlace https://github.com/EmilioJaras3/residencias
 6. Guarda el archivo como `RedResidencias_UPCH_Poster.pptx`.
 
-## Instrucciones del profesor (OBLIGATORIAS para el diseño del póster)
+## Instrucciones del profesor (OBLIGATORIAS)
 
-1. **Planteamiento del problema:** representarlo con una imagen/diagrama. Si la imagen ya explica lo que quieres decir, NO repetir con texto. La imagen debe ser explicativa, no solo iconos. No repetir información entre texto e imagen.
-
-2. **Decisiones tecnológicas:** sí, mantenerlas (son importantes para la justificación). Describir las decisiones adoptadas.
-
-3. **Gráficas:** incluir gráficas y diagramas explicativos (arquitectura, flujos, resultados). En la sección de Resultados poner gráficas de los resultados (barras, diagramas), no solo iconos.
-
+1. **Planteamiento del problema:** representarlo con una imagen/diagrama. Si la imagen ya explica lo que quieres decir, NO repetir con texto. La imagen debe ser explicativa, no solo iconos.
+2. **Decisiones tecnológicas:** sí, mantenerlas (son importantes para la justificación).
+3. **Gráficas:** incluir diagramas de arquitectura, flujos y resultados. En Resultados poner gráficas de los resultados (barras, diagramas), no solo iconos.
 4. **Resultados:** incluir resultados cuantificados acompañados de gráficas. Mayor prosa/narrativa, no todo telegrafiado.
-
 5. **Resultados de pruebas:** telegrafiados (concisos, en viñetas, sin texto largo). Ejemplo: "56/56 pruebas OK; concurrencia: 1 commit + 1 RR001; falla parcial: diff detecta, reconcile repara."
-
-6. **Metodología:** describir qué se hizo (el proceso seguido, cómo funciona y qué se hizo para obtener resultados). No usar lenguaje de comandos ni código. En lugar de "fn_crear_asignacion bloquea el proyecto (FOR UPDATE)", escribir: "La creación de una asignación bloquea el proyecto para validar estudiante activo, proyecto abierto, asignación única y cupo disponible, con errores de dominio RR001 a RR004."
-
-7. **Justificación:** buscar información externa o un estudio que justifique el proyecto y la metodología, junto con lo propio. Usar las referencias [6] a [10] (Fowler, Richardson, Kleppmann, Newman) que ya están en el documento. Citar fuentes reales y verificables.
-
+6. **Metodología:** describir qué se hizo para obtener los resultados (proceso, no comandos ni código).
+7. **Justificación:** usar las referencias [6] a [10] (Fowler, Richardson, Kleppmann, Newman) que ya están en el documento.
 8. **No repetir información** entre secciones. Si una imagen ya explica algo, no duplicar con texto.
+9. **Diagrama de flujo de expedientes:** incluir un diagrama que muestre cómo fluyen los reportes y evaluaciones en el expediente (MongoDB).
+10. **Cómo se integró y decidió qué va:** explicar el proceso de integración y las decisiones de qué información va en cada motor.
+11. **P95:** incluir la métrica p95 en los resultados de rendimiento.
+12. **Indicar qué significa cada punto en las gráficas:** etiquetar ejes, leyendas y puntos de datos.
+13. **Tablas de resultados de pruebas:** incluir una tabla (no solo viñetas) con los resultados de pruebas.
+14. **No poner nada que no se pueda explicar:** solo incluir lo que el equipo puede defender oralmente.
+15. **Mayor prosa/narrativa:** usar párrafos narrativos en lugar de solo viñetas. El póster debe contar una historia.
+16. **Nombres justificados a la izquierda:** alinear los nombres de los integrantes a la izquierda.
 
-### Instrucciones adicionales del profesor (feedback directo)
+## Imágenes adjuntas
 
-- **Diagrama de flujo de expedientes:** incluir un diagrama que muestre cómo fluyen los reportes y evaluaciones en el expediente (MongoDB).
-- **Cómo se integró y decidió qué va:** explicar el proceso de integración y las decisiones de qué información va en cada motor.
-- **P95:** incluir la métrica p95 en los resultados de rendimiento.
-- **Resultados:** "encontramos tal cosa, se ve en este diagrama" - cada resultado debe referenciar un diagrama o gráfica.
-- **Indicar qué significa cada punto en las gráficas:** etiquetar ejes, leyendas y puntos de datos.
-- **Tablas de resultados de pruebas:** incluir una tabla (no solo viñetas) con los resultados de pruebas.
-- **No poner nada que no se pueda explicar:** solo incluir lo que el equipo puede defender oralmente.
-- **Menos telegrafiado, mayor prosa/narrativa:** usar párrafos narrativos en lugar de solo viñetas. El póster debe contar una historia.
-- **Metodología:** describir qué se hizo para obtener los resultados (proceso, no comandos).
-- **Nombres justificados a la izquierda:** alinear los nombres de los integrantes a la izquierda.
+Te adjunto varias imágenes explicativas. Selecciona la más adecuada para cada sección. NO uses todas si son redundantes. Elige las que mejor representen el contenido sin repetir información.
+
+Archivos adjuntos:
+- `qr_repositorio.png` — QR del repositorio (OBLIGATORIO, insertar en el espacio del QR).
+- Las imágenes que yo te proporciono (planteamiento, arquitectura, flujo, resultados, etc.) — selecciona las mejores para cada sección.
 
 ---
 
 ## Datos del equipo (completar)
 
-- **Integrantes:** [Nombre completo 1], [Nombre completo 2], [Nombre completo 3]
+- **Integrantes:** Luis Emilio Jaras Sánchez, Antonio de Dejoyos Hernández (justificados a la izquierda)
 - **Docente:** [Nombre completo del docente]
-- **Programa educativo:** [Tu programa, ej. Ingeniería en Sistemas Computacionales]
-- **Institución:** [Tu universidad]
-- **Ciudad, Estado, País:** [Ciudad], [Estado], México
+- **Programa educativo:** Ingeniería en TI e Innovación Digital
+- **Institución:** Universidad Politécnica de Chiapas
+- **Ciudad, Estado, País:** Comitán de Domínguez, Chiapas, México
 
 ---
 
 ## Título del trabajo (propio, refleja la contribución)
 
-**"Integración transaccional de bases de datos heterogéneas para la gestión de residencias profesionales"**
-
-(Alternativa más corta: "Coherencia multi-base con outbox transaccional para gestión de residencias profesionales")
+**"RedResidencias como caso de estudio: integración transaccional de bases de datos heterogéneas para la gestión de residencias profesionales"**
 
 ---
 
-## Resumen (síntesis del problema, objetivo, metodología y resultados)
+## Resumen
 
-Se desarrolló una aplicación web que integra tres bases de datos heterogéneas (PostgreSQL, MongoDB y Neo4j) para la gestión de residencias profesionales y servicio social. PostgreSQL actúa como fuente de verdad de identidad, catálogo y estado; MongoDB almacena expedientes y rúbricas versionadas; Neo4j modela competencias y redes de contacto. La integración se realiza mediante un outbox transaccional que proyecta cambios con reintentos, detección de divergencias (diff) y reconciliación automática. Se implementó autenticación individual con sesiones, CSRF y RBAC para tres roles (Estudiante, Coordinación, Asesor), una interfaz Vue 3, y 56 pruebas automatizadas contra motores reales, incluyendo concurrencia por el último cupo y simulación de falla parcial. El sistema demuestra coherencia de identificadores entre los tres motores y recuperación automática ante caídas de un motor derivado.
+¿Cómo mantener coherentes la identidad, los expedientes y las redes de contacto cuando residen en tres motores distintos? RedResidencias integra PostgreSQL (identidad, catálogo y estado), MongoDB (expedientes y rúbricas versionadas) y Neo4j (competencias y contactos) mediante un outbox transaccional con reintentos, diff y reconciliación. Con 56 pruebas contra motores reales, el catálogo valida 19/19 de forma directa y 10/10 contra la API; la recomendación responde con p95 ≤236 ms y, tras detener Neo4j, reconcile restituye un diff limpio. Persisten limitaciones de interfaz, escalabilidad y CI/CD.
 
 ---
 
-## Introducción (contexto general y antecedentes)
+## Introducción
 
-Las aplicaciones académicas suelen concentrar todos los datos en un solo motor relacional, lo que limita la representación de contenido semiestructurado (expedientes) y de relaciones complejas (redes de contacto). La literatura sobre sistemas multi-base (polystore) establece que cada motor debe usarse para lo que mejor resuelve: relacional para estado transaccional, documental para contenido flexible, grafos para relaciones. Este proyecto aplica ese principio a la gestión de residencias profesionales, donde coexisten datos de identidad, expedientes de reportes/evaluaciones y redes de contacto entre estudiantes, egresados y empresas. Se tomaron como referencia la documentación oficial de PostgreSQL, MongoDB, Neo4j y FastAPI [1]-[5] y en las reglas de dominio RD-01 a RD-14.
+La gestión de residencias combina estado de asignación, expedientes semiestructurados y redes de contacto: perfiles que un solo motor relacional atiende con dificultad. La literatura sobre sistemas multi-base (polystore) propone asignar a cada motor lo que mejor resuelve: relacional para el estado transaccional, documental para contenido flexible y grafos para relaciones. Con apoyo en la documentación de PostgreSQL, MongoDB, Neo4j y FastAPI [1]-[5] y en las reglas de dominio RD-01 a RD-14, el objetivo es integrar los tres motores con una fuente única de verdad.
 
 ---
 
 ## Planteamiento del problema
 
-La gestión de residencias profesionales implica coordinar estudiantes, asesores académicos y empresariales, empresas receptoras, proyectos con cupo limitado y expedientes de reportes y evaluaciones. Las dificultades detectadas fueron:
+Estudiantes, asesores y coordinación asignan proyectos con cupo limitado y gestionan expedientes y contactos. Sin integración resultan asignaciones inconsistentes y expedientes dispersos. Se detectaron cuatro dificultades:
 
-- No existía una fuente única de verdad para la identidad y el estado de asignación.
-- Los expedientes (reportes mensuales, evaluaciones con rúbricas versionadas) no encajaban bien en un esquema relacional rígido.
-- La búsqueda de proyectos compatibles por competencias y la ruta de contacto entre estudiantes y empresas requerían recorridos de grafo, no SQL.
-- No había control de cupo concurrente ni trazabilidad de fallos parciales entre motores.
+- Sin fuente única de verdad para identidad y estado de asignación.
+- Expedientes y rúbricas versionadas que no encajan en un esquema relacional rígido.
+- Competencias y rutas de contacto que exigen recorridos de grafo, no SQL.
+- Sin control de cupo concurrente ni trazabilidad de fallos parciales.
 
-Usuarios involucrados: estudiantes, asesores (académicos y empresariales) y coordinación. Consecuencia principal: asignaciones inconsistentes, expedientes dispersos y sin trazabilidad.
+¿Cómo integrar tres motores sin perder coherencia de identificadores ni trazabilidad ante fallos parciales?
 
-Representar este planteamiento con un diagrama (imagen explicativa, no solo iconos). Si la imagen ya explica la situación, no repetir con texto.
+Representar este planteamiento con una imagen/diagrama. Si la imagen ya explica la situación, no repetir con texto.
 
 ---
 
@@ -99,9 +93,7 @@ La solución es pertinente porque:
 - **Académica:** constituye un proyecto integrador que ejercita modelado multi-base, transacciones, autenticación, API REST, UI y pruebas automatizadas.
 - **Social:** mejora la trazabilidad de las residencias profesionales y el servicio social, beneficiando a estudiantes y empresas receptoras.
 
-Frente a la situación identificada, aporta una fuente única de verdad con proyecciones derivadas reparables, en lugar de datos duplicados e inconsistentes.
-
-La pertinencia tecnológica se sustenta en el principio de persistencia políglota [6], que establece que cada motor debe usarse para lo que mejor resuelve: relacional para estado transaccional, documental para contenido flexible y grafos para relaciones. La consistencia eventual entre motores se logra mediante el patrón de outbox transaccional [7], cuya efectividad ha sido documentada en sistemas distribuidos [8][9]. La arquitectura por capas sigue las recomendaciones de [10].
+La pertinencia tecnológica se sustenta en el principio de persistencia políglota [6], que establece que cada motor debe usarse para lo que mejor resuelve. La consistencia eventual se logra mediante el patrón de outbox transaccional [7], documentado en [8][9]. La arquitectura por capas sigue las recomendaciones de [10].
 
 ---
 
@@ -118,6 +110,8 @@ Proceso de diseño, desarrollo e integración:
 7. **Pruebas (F7):** 56 casos (base, API, E2E Playwright, unitarios), catálogos, simulación de falla parcial, rendimiento.
 
 Decisiones tecnológicas: PostgreSQL como fuente de verdad por su soporte transaccional y restricciones; MongoDB para contenido semiestructurado y rúbricas versionadas; Neo4j para competencias y contactos; FastAPI por su integración con OpenAPI; Vue 3 por su ecosistema y TypeScript.
+
+Incluir diagrama de flujo de expedientes (cómo fluyen los reportes y evaluaciones en MongoDB). Explicar cómo se integró y decidió qué va en cada motor.
 
 ---
 
@@ -146,7 +140,7 @@ Aportes principales:
 
 Valoración: se cumplieron los objetivos de F0 a F7. Limitaciones identificadas: UI básica (sin validación avanzada ni tests E2E de flujos complejos), backend sincrónico (no escalable), sin paginación en la UI, CI/CD solo configurado, cookies Secure solo en producción (configurable).
 
-Incluir gráficas de resultados (barras de tiempos, diagrama de arquitectura, flujo de outbox). Indicar qué significa cada punto en las gráficas. Incluir diagrama de flujo de expedientes (cómo fluyen los reportes y evaluaciones en MongoDB).
+Incluir gráficas de resultados (barras de tiempos, diagrama de arquitectura, flujo de outbox). Indicar qué significa cada punto en las gráficas.
 
 ---
 
@@ -178,7 +172,10 @@ Incluir gráficas de resultados (barras de tiempos, diagrama de arquitectura, fl
 
 [Insertar aquí el código QR con el enlace al repositorio del proyecto]
 
-(El usuario debe generar el QR apuntando a la URL de su repositorio y pegarlo en la plantilla PPTX en el espacio destinado.)
+El código QR está en el archivo adjunto: `qr_repositorio.png`
+Enlace: https://github.com/EmilioJaras3/residencias
+
+(El usuario debe insertar el QR en la plantilla PPTX en el espacio destinado.)
 
 ---
 
@@ -207,3 +204,5 @@ Tu tarea es tomar la plantilla `Plantilla póster.pptx` adjunta y reemplazar el 
 - Nombres justificados a la izquierda.
 
 Si algún texto es muy largo para el espacio disponible, resume sin perder los datos clave (números, nombres, resultados). Prioriza: título, resumen, resultados y evidencias.
+
+**Imágenes adjuntas:** Selecciona las más adecuadas para cada sección de las imágenes que te proporciono. NO uses todas si son redundantes. Elige las que mejor representen el contenido sin repetir información.
