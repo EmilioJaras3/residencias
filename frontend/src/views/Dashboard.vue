@@ -54,7 +54,7 @@ function logout() {
 
 <style scoped>
 .shell { max-width: 1180px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
+.topbar { position: sticky; top: 12px; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .logo {
   width: 40px; height: 40px; border-radius: 12px;

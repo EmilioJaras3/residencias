@@ -14,10 +14,23 @@
     </section>
 
     <section id="features" class="features">
-      <div class="feature" v-for="f in features" :key="f.title">
+      <div class="feature" v-for="f in features" :key="f.title" :ref="(el) => { if (el) stepEls.push(el as HTMLElement) }">
         <div class="feature-num">{{ f.num }}</div>
         <h3>{{ f.title }}</h3>
         <p>{{ f.desc }}</p>
+      </div>
+    </section>
+
+    <section class="sequence">
+      <div class="seq-pin">
+        <div class="seq-progress">
+          <div class="seq-bar" ref="seqBar"></div>
+        </div>
+        <div class="seq-step" v-for="f in features" :key="'seq-'+f.title">
+          <div class="seq-num">{{ f.num }}</div>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.desc }}</p>
+        </div>
       </div>
     </section>
 
@@ -52,6 +65,9 @@ let camera: THREE.PerspectiveCamera | null = null;
 let mesh: THREE.Mesh | null = null;
 let raf = 0;
 
+const stepEls: HTMLElement[] = [];
+const seqBar = ref<HTMLElement | null>(null);
+
 const features = [
   { num: "01", title: "Identidad canónica", desc: "Un mismo UUID en PostgreSQL, MongoDB y Neo4j. check_consistency.py verifica referencias cruzadas." },
   { num: "02", title: "Outbox transaccional", desc: "Cambios en PG generan eventos en la misma transacción; diff, run y reconcile reparan divergencias." },
@@ -72,6 +88,7 @@ onMounted(() => {
   renderer = new THREE.WebGLRenderer({ canvas: canvas.value, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
+
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.z = 5;
@@ -117,6 +134,30 @@ onMounted(() => {
     scrollTrigger: { trigger: ".stack", start: "top 80%" },
   });
 
+  // Scroll sequence (pinned)
+  const seq = document.querySelector(".seq-pin") as HTMLElement;
+  if (seq) {
+    ScrollTrigger.create({
+      trigger: ".sequence",
+      start: "top top",
+      end: "+=200%",
+      pin: ".seq-pin",
+      scrub: 1,
+      onUpdate: (self) => {
+        if (seqBar.value) seqBar.value.style.width = (self.progress * 100) + "%";
+        stepEls.forEach((el, i) => {
+          if (!el) return;
+          const threshold = i / stepEls.length;
+          if (self.progress >= threshold) {
+            el.classList.add("active");
+          } else {
+            el.classList.remove("active");
+          }
+        });
+      },
+    });
+  }
+
   (canvas.value as any).__cleanup = () => window.removeEventListener("resize", onResize);
 });
 
@@ -154,6 +195,15 @@ h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; margin: 18px 0 16px; 
 .feature-num { color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .1em; }
 .feature h3 { margin: 8px 0 6px; font-size: 18px; }
 .feature p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; }
+.sequence { min-height: 200vh; padding: 80px 24px; }
+.seq-pin { position: sticky; top: 10vh; max-width: 720px; margin: 0 auto; }
+.seq-progress { height: 4px; background: rgba(255,255,255,.1); border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+.seq-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .1s; }
+.seq-step { opacity: 0.3; transform: scale(0.95); transition: opacity .3s, transform .3s; margin-bottom: 16px; padding: 16px; border-radius: 12px; border: 1px solid transparent; }
+.seq-step.active { opacity: 1; transform: scale(1); border-color: var(--border); background: var(--surface); }
+.seq-step .seq-num { color: var(--accent); font-weight: 700; font-size: 13px; }
+.seq-step h3 { margin: 4px 0; font-size: 18px; }
+.seq-step p { color: var(--muted); font-size: 14px; margin: 0; }
 .stack { max-width: 1180px; margin: 0 auto; padding: 60px 24px 80px; text-align: center; }
 .stack h2 { font-size: 32px; margin-bottom: 32px; }
 .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
