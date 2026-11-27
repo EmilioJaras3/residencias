@@ -127,10 +127,16 @@ def reconcile() -> dict:
     for company, project in pg_ofertas - neo_ofertas:
         proj = rel_repo.get_proyecto(project)
         if proj:
-            graph_repo.create_entity_node(project, "proyecto_residencia")
-            graph_repo.create_entity_node(company, "empresa")
-            graph_repo.sync_ofrece_proyecto(company, project, True)
-            repaired += 1
+            for attempt in range(5):
+                try:
+                    graph_repo.create_entity_node(project, "proyecto_residencia")
+                    graph_repo.create_entity_node(company, "empresa")
+                    graph_repo.sync_ofrece_proyecto(company, project, True)
+                    repaired += 1
+                    break
+                except Exception:  # noqa: BLE001
+                    import time
+                    time.sleep(2 ** attempt)
     # Neo4j extra edges
     for company, project in neo_ofertas - pg_ofertas:
         graph_repo.sync_ofrece_proyecto(company, project, False)
