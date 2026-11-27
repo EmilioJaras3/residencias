@@ -40,6 +40,6 @@ SESSION_TTL_HOURS = int(os.environ.get("SESSION_TTL_HOURS", "8"))
 CSRF_COOKIE = "rr_csrf"
 SESSION_COOKIE = "rr_session"
 CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",") if o.strip()]
-SERVICE_API_KEY = os.environ.get("SERVICE_API_KEY", "dev-service-key-change-me")
+SEED_PASSWORD = os.environ.get("SEED_PASSWORD", "RedResidencias2026!")
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() in ("1", "true", "yes")
 
