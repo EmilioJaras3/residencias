@@ -6,7 +6,7 @@ import psycopg
 from neo4j import GraphDatabase
 from pymongo import MongoClient
 
-from backend.app.config import (
+from backend.config import (
     MONGO_DB,
     MONGO_HOST,
     MONGO_PASSWORD,
@@ -99,3 +99,4 @@ def close_all() -> None:
     if _neo4j_driver is not None:
         _neo4j_driver.close()
     _neo4j_driver = None
+

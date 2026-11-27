@@ -3,14 +3,14 @@ from __future__ import annotations
 import secrets
 from datetime import datetime
 
-from backend.app.db import pg_conn
-from backend.app.repos.relational import (
+from backend.db import pg_conn
+from backend.repositories.relational import (
     get_cuenta_by_login,
     create_session,
     revoke_session,
     get_session_by_token,
 )
-from backend.app.security import (
+from backend.security import (
     hash_password,
     verify_password,
     new_session_token,
@@ -63,3 +63,5 @@ def current_user(token: str) -> dict | None:
         "asesor_id": str(session["asesor_id"]) if session["asesor_id"] else None,
         "username": session["identificador_login"],
     }
+
+

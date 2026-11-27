@@ -89,3 +89,4 @@ def test_outbox_diff_run(coord_client):
     assert r2.status_code == 200
     r3 = coord_client.post("/api/outbox/reconcile")
     assert r3.status_code == 200
+

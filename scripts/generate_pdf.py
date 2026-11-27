@@ -110,7 +110,7 @@ p("1. docker compose up -d --wait\n"
   "3. python scripts/bootstrap.py\n"
   "4. python scripts/seed_accounts.py\n"
   "5. python scripts/check_consistency.py\n"
-  "6. uvicorn backend.app.main:app --port 8001\n"
+  "6. uvicorn backend.main:app --port 8001\n"
   "7. cd frontend && npm install && npm run dev\n"
   "Frontend: http://localhost:5173 | API: http://127.0.0.1:8001 | Docs: /docs")
 
@@ -150,3 +150,4 @@ p("[1] PostgreSQL docs: https://www.postgresql.org/docs/\n"
 
 pdf.output("docs/RedResidencias_UPCH.pdf")
 print("PDF generado: docs/RedResidencias_UPCH.pdf")
+

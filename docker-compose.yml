@@ -2,7 +2,7 @@ name: redresidencias-upch
 
 services:
   postgres:
-    image: postgres:16-alpine@sha256:20edbde7749f822887a1a022ad526fde0a47d6b2be9a8364433605cf65099416
+    image: postgres:16-alpine
     pull_policy: never
     environment:
       POSTGRES_DB: redresidencias
@@ -20,7 +20,7 @@ services:
       start_period: 10s
 
   mongodb:
-    image: mongo:8.0@sha256:479e85ced54ffb8a40dade1dcde2da2a9ae858515b9415e9cc54bfb8f0575d01
+    image: mongo:8
     pull_policy: never
     environment:
       MONGO_INITDB_ROOT_USERNAME: redresidencias_admin
@@ -37,7 +37,7 @@ services:
       start_period: 20s
 
   neo4j:
-    image: neo4j:2026.10.2@sha256:88458a76de0704f543bab66b7df1984b36ac3f24de3c2e2d74c8fa1972ebb8cf
+    image: neo4j:2026.10.2
     pull_policy: never
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}

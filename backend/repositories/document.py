@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from backend.app.db import mongo_db
+from backend.db import mongo_db
 
 
 def get_expediente(pg_id: str) -> dict | None:
@@ -75,3 +75,4 @@ def all_rubrica_refs() -> set[tuple[str, str, int]]:
 
 def all_expediente_pg_ids() -> set[str]:
     return {d["pg_id"] for d in mongo_db().expediente.find({}, {"pg_id": 1, "_id": 0})}
+

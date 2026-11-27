@@ -4,14 +4,14 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("PYTHONUTF8", "1")
 
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app.main import app
+from backend.main import app
 
 PASSWORD = "RedResidencias2026!"
 
@@ -38,3 +38,4 @@ def student_client():
         assert r.status_code == 200
         c.headers.update({"X-CSRF-Token": r.json()["csrf_token"]})
         yield c
+

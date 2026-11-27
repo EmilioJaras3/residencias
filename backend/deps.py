@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from fastapi import Depends, HTTPException, Request, status
 
-from backend.app.repos.relational import get_session_by_token
-from backend.app.services.auth import current_user
+from backend.repositories.relational import get_session_by_token
+from backend.services.auth import current_user
 
 
 def get_session_token(request: Request) -> str | None:
@@ -36,3 +36,4 @@ def csrf_protect(request: Request) -> None:
     header = request.headers.get("x-csrf-token")
     if not cookie or not header or cookie != header:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="csrf mismatch")
+

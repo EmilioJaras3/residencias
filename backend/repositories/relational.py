@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import psycopg
 
-from backend.app.db import pg_conn
+from backend.db import pg_conn
 
 
 def _row_to_dict(cur, row):
@@ -505,7 +505,7 @@ def pending_count() -> int:
 
 
 # keep import alias for security module
-from backend.app.security import digest_token as _dt  # noqa: E402
+from backend.security import digest_token as _dt  # noqa: E402
 
 digest_token_bytes = _dt  # type: ignore
 # fix: actually define properly above by overriding
@@ -514,3 +514,4 @@ import hashlib as _hl  # noqa: E402
 
 def digest_token_bytes(token: str) -> bytes:  # type: ignore[no-redef]
     return _hl.sha256(token.encode("utf-8")).digest()
+

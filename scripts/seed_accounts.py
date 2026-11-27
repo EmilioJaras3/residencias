@@ -19,10 +19,10 @@ from dotenv import load_dotenv
 
 load_dotenv(ROOT / ".env")
 
-from backend.app.config import SEED_PASSWORD
-from backend.app.db import pg_conn
-from backend.app.repos.relational import get_cuenta_by_login, create_cuenta
-from backend.app.security import hash_password
+from backend.config import SEED_PASSWORD
+from backend.db import pg_conn
+from backend.repositories.relational import get_cuenta_by_login, create_cuenta
+from backend.security import hash_password
 
 ACCOUNTS = [
     ("lucia@redresidencias.upch", "ESTUDIANTE", "10000000-0000-4000-8000-000000000201", None),
@@ -52,3 +52,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

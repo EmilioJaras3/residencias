@@ -146,6 +146,32 @@
               ],
               "title": "Estado"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
           }
         ],
         "responses": {
@@ -740,6 +766,32 @@
               ],
               "title": "Estado"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
           }
         ],
         "responses": {
@@ -1216,8 +1268,8 @@
         "tags": [
           "expedientes"
         ],
-        "summary": "Get Expediente",
-        "operationId": "get_expediente_api_expedientes__aid__get",
+        "summary": "Get Expediente Route",
+        "operationId": "get_expediente_route_api_expedientes__aid__get",
         "parameters": [
           {
             "name": "aid",
@@ -1256,8 +1308,8 @@
         "tags": [
           "expedientes"
         ],
-        "summary": "Add Reporte",
-        "operationId": "add_reporte_api_expedientes__aid__reportes_post",
+        "summary": "Add Reporte Route",
+        "operationId": "add_reporte_route_api_expedientes__aid__reportes_post",
         "parameters": [
           {
             "name": "aid",
@@ -1306,8 +1358,8 @@
         "tags": [
           "expedientes"
         ],
-        "summary": "Remove Reporte",
-        "operationId": "remove_reporte_api_expedientes__aid__reportes__id_reporte__delete",
+        "summary": "Remove Reporte Route",
+        "operationId": "remove_reporte_route_api_expedientes__aid__reportes__id_reporte__delete",
         "parameters": [
           {
             "name": "aid",
@@ -1447,8 +1499,8 @@
         "tags": [
           "rubrics"
         ],
-        "summary": "Get Rubrica",
-        "operationId": "get_rubrica_api_rubrics__empresa_id___carrera_id___version__get",
+        "summary": "Get Rubrica Route",
+        "operationId": "get_rubrica_route_api_rubrics__empresa_id___carrera_id___version__get",
         "parameters": [
           {
             "name": "empresa_id",

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import json
 
-from backend.app.db import mongo_db, neo4j_driver
-from backend.app.repos import document as doc_repo
-from backend.app.repos import graph as graph_repo
-from backend.app.repos import relational as rel_repo
+from backend.db import mongo_db, neo4j_driver
+from backend.repositories import document as doc_repo
+from backend.repositories import graph as graph_repo
+from backend.repositories import relational as rel_repo
 
 
 def run_dispatcher(limit: int = 100) -> dict:
@@ -17,7 +17,7 @@ def run_dispatcher(limit: int = 100) -> dict:
         # mark processing
         conn = None
         import psycopg
-        from backend.app.db import pg_conn
+        from backend.db import pg_conn
 
         conn = pg_conn()
         with conn.cursor() as cur:
@@ -146,8 +146,10 @@ def reconcile() -> dict:
         repaired += 1
     # Mongo extra expedientes
     for aid in mongo_assignments - pg_assignments:
-        from backend.app.db import mongo_db
+        from backend.db import mongo_db
 
         mongo_db().expediente.delete_many({"pg_id": aid})
         repaired += 1
     return {"repaired": repaired, "diff_after": diff()}
+
+

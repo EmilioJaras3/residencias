@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from backend.app.db import neo4j_driver
+from backend.db import neo4j_driver
 
 
 def recommend_projects(student_id: str) -> list[dict]:
@@ -86,3 +86,4 @@ def counts() -> dict:
             "MATCH ()-[r]->() RETURN type(r) AS tipo, count(*) AS total"
         )}
     return {"labels": labels, "rels": rels}
+

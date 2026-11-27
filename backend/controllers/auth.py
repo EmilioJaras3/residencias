@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
-from backend.app.config import COOKIE_SECURE
-from backend.app.deps import csrf_protect, get_current_user
-from backend.app.models import LoginRequest, LoginResponse, UserOut
-from backend.app.services.auth import login, logout
+from backend.config import COOKIE_SECURE
+from backend.deps import csrf_protect, get_current_user
+from backend.models import LoginRequest, LoginResponse, UserOut
+from backend.services.auth import login, logout
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def do_login(body: LoginRequest, response: Response):
     result = login(body.username, body.password)
     if result is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="credenciales inválidas")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="credenciales invalidas")
     token, csrf, user = result
     response.set_cookie("rr_session", token, httponly=True, samesite="lax", secure=COOKIE_SECURE, max_age=8 * 3600)
     response.set_cookie("rr_csrf", csrf, httponly=False, samesite="lax", secure=COOKIE_SECURE, max_age=8 * 3600)
@@ -40,3 +40,4 @@ def me(user: dict = Depends(get_current_user)):
         estudiante_id=user["estudiante_id"],
         asesor_id=user["asesor_id"],
     )
+

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
-from backend.app.deps import get_current_user, require_roles
-from backend.app.repos.relational import list_outbox, pending_count
-from backend.app.services import outbox as O
+from backend.deps import get_current_user, require_roles
+from backend.repositories.relational import list_outbox, pending_count
+from backend.services import outbox as O
 
 router = APIRouter(prefix="/api/outbox", tags=["outbox"])
 
@@ -32,3 +32,4 @@ def diff(user=Depends(require_roles("COORDINACION"))):
 @router.post("/reconcile")
 def reconcile(user=Depends(require_roles("COORDINACION"))):
     return O.reconcile()
+

@@ -121,3 +121,4 @@ class HealthOut(BaseModel):
     mongo: bool
     neo4j: bool
     pending_outbox: int
+

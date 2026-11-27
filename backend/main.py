@@ -8,19 +8,19 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from backend.app.config import CORS_ORIGINS
-from backend.app.db import close_all
-from backend.app.routers.advisors import router as advisors_router
-from backend.app.routers.assignments import router as assignments_router
-from backend.app.routers.auth import router as auth_router
-from backend.app.routers.companies import router as companies_router
-from backend.app.routers.expedientes import router as expedientes_router
-from backend.app.routers.graph import router as graph_router
-from backend.app.routers.health import router as health_router
-from backend.app.routers.outbox import router as outbox_router
-from backend.app.routers.projects import router as projects_router
-from backend.app.routers.rubrics import router as rubrics_router
-from backend.app.routers.students import router as students_router
+from backend.config import CORS_ORIGINS
+from backend.db import close_all
+from backend.controllers.advisors import router as advisors_router
+from backend.controllers.assignments import router as assignments_router
+from backend.controllers.auth import router as auth_router
+from backend.controllers.companies import router as companies_router
+from backend.controllers.expedientes import router as expedientes_router
+from backend.controllers.graph import router as graph_router
+from backend.controllers.health import router as health_router
+from backend.controllers.outbox import router as outbox_router
+from backend.controllers.projects import router as projects_router
+from backend.controllers.rubrics import router as rubrics_router
+from backend.controllers.students import router as students_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("redresidencias")
@@ -35,7 +35,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Simple in-memory rate limiter: 120 requests per minute per client IP.
 _rate_buckets: dict[str, deque] = defaultdict(deque)
 _RATE_LIMIT = 120
 _RATE_WINDOW = 60.0
@@ -77,3 +76,4 @@ app.include_router(outbox_router)
 @app.get("/")
 def root():
     return {"service": "redresidencias-upch", "docs": "/docs"}
+

@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
-from backend.app.config import SESSION_TTL_HOURS
+from backend.config import SESSION_TTL_HOURS
 
 _hasher = PasswordHasher()
 
@@ -37,3 +37,4 @@ def session_expiry() -> datetime:
 
 def new_csrf_token() -> str:
     return secrets.token_urlsafe(32)
+
