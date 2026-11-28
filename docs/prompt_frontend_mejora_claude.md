@@ -163,7 +163,78 @@ Agregar tests en `tests/e2e/test_ui.py`:
 - Indicador visual de estado (verde=ok, rojo=divergencia).
 - Auto-refresh cada 30 segundos (opcional).
 
-## Estructura de archivos esperada
+### 13. Verificación de efectos visuales
+Después de implementar los efectos visuales:
+1. Verificar que el gooey cursor se mueve suavemente y no causa lag.
+2. Verificar que el swarm de partículas se dispersa al hacer clic.
+3. Verificar que el ink ripple se propaga desde el punto de clic.
+4. Verificar que las secciones pinned se fijan correctamente al hacer scroll.
+5. Verificar que las cards con tilt 3D responden al mouse.
+6. Verificar que el text scramble funciona al entrar en viewport.
+7. Verificar que smooth scroll funciona en toda la app.
+8. Verificar que las page transitions son suaves.
+9. Verificar que el modo oscuro/claro funciona.
+10. Verificar que no hay jank (frame drops) en animaciones (60fps).
+- Mostrar recomendaciones en tarjetas con nombre del proyecto, coincidencias y competencias.
+- Botón "Ver detalle" que muestra el proyecto completo.
+- Filtro por estado del proyecto (ABIERTO/CERRADO).
+- Mostrar ruta de contacto como diagrama visual (nodos conectados).
+
+### 14. Efectos visuales avanzados (UI premium)
+- **Gooey blob cursor:** Un blob líquido que sigue el cursor del mouse con efecto gooey (canvas + filtro SVG feGaussianBlur + feColorMatrix). Se activa en toda la app.
+- **Swarm (enjambre de partículas):** Partículas que siguen al cursor y se dispersan al hacer clic. Usar Three.js Points con física simple.
+- **Ink fill (efecto tinta):** Al hacer clic en un botón o card, se propaga un efecto de tinta (ripple ink) desde el punto de clic.
+- **Pinned scroll sections:** Secciones que se fijan al hacer scroll y animan contenido interno (ya existe en Landing, extender a Dashboard y secciones clave).
+- **Draggable cards:** Las tarjetas de proyectos/recomendaciones se pueden arrastrar y reordenar (usar vue-draggable-next o HTML5 drag API).
+- **Parallax scroll:** Elementos de fondo que se mueven a diferente velocidad al hacer scroll.
+- **Magnetic buttons:** Botones que se atraen magnéticamente hacia el cursor al acercarse.
+- **Text scramble/reveal:** Textos que se "decodifican" carácter por carácter al entrar en viewport (efecto hacker/terminal).
+- **Smooth scroll:** Scroll suave con Lenis o CSS scroll-behavior: smooth.
+- **Page transitions:** Transiciones animadas entre rutas (fade + slide).
+- **Hover 3D tilt:** Cards que se inclinan en 3D siguiendo la posición del mouse (perspective + rotateX/rotateY).
+- **Loading skeleton:** Skeletons animados (shimmer) en lugar de texto "Cargando…".
+- **Confetti/particles on success:** Pequeña explosión de partículas al crear un estudiante/proyecto/asignación exitosamente.
+
+### 15. Librerías adicionales a instalar
+```
+npm install lenis gsap three @types/three
+```
+(GSAP y Three.js ya están instalados. Lenis es nuevo para smooth scroll.)
+
+### 16. Estructura de archivos actualizada
+```
+frontend/src/
+├── api.ts
+├── App.vue
+├── main.ts
+├── router/index.ts
+├── components/
+│   ├── Background3D.vue (existente)
+│   ├── GooeyCursor.vue (nuevo - blob cursor)
+│   ├── SwarmParticles.vue (nuevo - enjambre)
+│   ├── InkRipple.vue (nuevo - efecto tinta)
+│   ├── MagneticButton.vue (nuevo - botón magnético)
+│   ├── TiltCard.vue (nuevo - card 3D tilt)
+│   ├── ScrollReveal.vue (nuevo - reveal on scroll)
+│   ├── LoadingSpinner.vue (nuevo)
+│   ├── ErrorMessage.vue (nuevo)
+│   ├── ConfirmDialog.vue (nuevo)
+│   ├── Pagination.vue (nuevo)
+│   ├── Toast.vue (nuevo)
+│   ├── Students.vue (mejorado)
+│   ├── Projects.vue (mejorado)
+│   ├── Assignments.vue (mejorado)
+│   ├── Expedientes.vue (mejorado)
+│   ├── Recommendations.vue (mejorado)
+│   ├── Outbox.vue (mejorado)
+│   └── Profile.vue (mejorado)
+├── views/
+│   ├── Login.vue (mejorado)
+│   ├── Landing.vue (mejorado - pinned scroll + parallax)
+│   └── Dashboard.vue (mejorado - sticky nav + transitions)
+└── styles/
+    └── tokens.css (variables CSS centralizadas)
+```
 
 ```
 frontend/src/
