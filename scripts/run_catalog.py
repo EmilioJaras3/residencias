@@ -2,15 +2,17 @@
 """Catálogo ejecutable de operaciones (F5).
 
 Ejecuta operaciones normales, de límite y de error contra las tres bases y
-guarda el resultado real en docs/pruebas/evidencias/f5_catalogo.json.
+preserva evidencia existente creando una salida nueva cuando corresponda.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 import time
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +20,11 @@ import psycopg
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 from pymongo import MongoClient, errors as mongo_errors
+
+if __package__:
+    from .run_catalog_api import evidence_provenance
+else:
+    from run_catalog_api import evidence_provenance
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -48,6 +55,12 @@ PROYECTO_MONITOREO = "10000000-0000-4000-8000-000000000502"
 ESTUDIANTE_MATEO = "10000000-0000-4000-8000-000000000202"
 
 RESULTS: list[dict[str, Any]] = []
+EXPECTED_DOMAIN_ERRORS = {"OP-REL-06": "RR003", "OP-REL-07": "RR002"}
+
+
+def validate_domain_error(code: str, detail: dict[str, Any]) -> bool:
+    """Require the specific business error promised by a negative case."""
+    return detail.get("rechazado") is True and detail.get("sqlstate") == EXPECTED_DOMAIN_ERRORS[code]
 
 
 def record(code: str, name: str, kind: str, ok: bool, detail: Any, elapsed_ms: float) -> None:
@@ -59,21 +72,24 @@ def record(code: str, name: str, kind: str, ok: bool, detail: Any, elapsed_ms: f
             "ok": ok,
             "detail": detail,
             "elapsed_ms": round(elapsed_ms, 2),
+            "provenance": evidence_provenance(method="direct database operation"),
         }
     )
 
 
-def run_op(code: str, name: str, kind: str, fn) -> None:
+def run_op(code: str, name: str, kind: str, fn, validate=None) -> None:
     start = time.perf_counter()
     try:
         detail = fn()
+        if validate is not None and not validate(detail):
+            raise AssertionError(f"La salida no cumple el contrato esperado: {detail}")
         record(code, name, kind, True, detail, (time.perf_counter() - start) * 1000)
     except Exception as exc:  # noqa: BLE001
         sqlstate = getattr(exc, "sqlstate", None)
         code_exc = getattr(exc, "code", None)
         detail = {
             "error": type(exc).__name__,
-            "message": str(exc)[:300],
+            "message": "operation failed; exception text omitted to protect configuration values",
             "sqlstate": sqlstate,
             "mongo_code": code_exc,
         }
@@ -82,6 +98,16 @@ def run_op(code: str, name: str, kind: str, fn) -> None:
 
 def new_id() -> str:
     return str(uuid.uuid4())
+
+
+def evidence_output() -> Path:
+    """Keep archived evidence immutable; choose a timestamped sibling if it exists."""
+    directory = ROOT / "docs" / "pruebas" / "evidencias"
+    output = directory / "f5_catalogo.json"
+    if output.exists():
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        output = directory / f"f5_catalogo_{stamp}.json"
+    return output
 
 
 # ---------- Relacionales ----------
@@ -173,7 +199,7 @@ def r5_crear_asignacion_ok() -> dict:
     return {"asignacion_creada_y_limpiada": aid}
 
 
-def r6_cupo_agotado() -> dict:
+def r6_proyecto_cerrado() -> dict:
     sid = new_id()
     with psycopg.connect(**PG) as conn:
         with conn.cursor() as cur:
@@ -183,7 +209,7 @@ def r6_cupo_agotado() -> dict:
                 "VALUES (%s, %s, 'Catálogo', %s, 'ACTIVO')",
                 (sid, f"CAT{uuid.uuid4().hex[:8]}", CARRERA_AMB),
             )
-            # fuerza cupo 0 temporalmente usando un proyecto cerrado (0501, cupo 2 pero cerrado)
+            # El proyecto 0501 está cerrado; este caso valida RR003, no el cupo agotado RR001.
             try:
                 cur.execute(
                     "SELECT fn_crear_asignacion(%s, %s, %s, %s)",
@@ -195,7 +221,7 @@ def r6_cupo_agotado() -> dict:
                 cur.execute("DELETE FROM identidad WHERE id=%s", (sid,))
                 conn.commit()
                 return {"rechazado": True, "sqlstate": exc.sqlstate, "proyecto": "0501 (CERRADO)"}
-    raise AssertionError("se esperaba RR003")
+    raise AssertionError("se esperaba RR003 para un proyecto cerrado")
 
 
 def r7_asignacion_duplicada() -> dict:
@@ -206,7 +232,7 @@ def r7_asignacion_duplicada() -> dict:
             try:
                 cur.execute(
                     "SELECT fn_crear_asignacion(%s, %s, %s, %s)",
-                    (lucia, PROYECTO_MONITOREO, ASESOR_ACADEMICO, ASESOR_EMPRESARIAL),
+                    (lucia, PROYECTO_MONITOREO, ASESOR_ACADEMICO, ASESOR_EMPRESARIAL_ANDINA),
                 )
             except psycopg.Error as exc:
                 conn.rollback()
@@ -487,24 +513,27 @@ def i1_coherencia() -> dict:
     import subprocess
 
     result = subprocess.run(
-        ["python", str(ROOT / "scripts" / "check_consistency.py")],
+        [sys.executable, str(ROOT / "scripts" / "check_consistency.py")],
         capture_output=True,
         text=True,
         cwd=ROOT,
     )
+    if result.returncode != 0:
+        raise RuntimeError(f"La verificación de coherencia terminó con código {result.returncode}.")
     last = [line for line in result.stdout.splitlines() if line.strip()]
     return {"returncode": result.returncode, "ultima_linea": last[-1] if last else ""}
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__).parse_args()
     # Relacionales
     run_op("OP-REL-01", "listar estudiantes por carrera", "normal", r1_listar_estudiantes)
     run_op("OP-REL-02", "crear estudiante válido", "normal", r2_crear_estudiante_ok)
     run_op("OP-REL-03", "rechazar estudiante con carrera inexistente", "error", r3_fk_estudiante_carrera)
-    run_op("OP-REL-04", "consultar cupo disponible", "normal", r4_consultar_cupo)
+    run_op("OP-REL-04", "consultar cupo disponible", "normal", r4_consultar_cupo, lambda d: isinstance(d.get("cupo"), int) and isinstance(d.get("ocupacion_activa"), int) and d["ocupacion_activa"] <= d["cupo"])
     run_op("OP-REL-05", "crear asignación válida", "normal", r5_crear_asignacion_ok)
-    run_op("OP-REL-06", "rechazar proyecto cerrado", "error", r6_cupo_agotado)
-    run_op("OP-REL-07", "rechazar asignación duplicada", "error", r7_asignacion_duplicada)
+    run_op("OP-REL-06", "rechazar proyecto cerrado", "error", r6_proyecto_cerrado, lambda d: validate_domain_error("OP-REL-06", d))
+    run_op("OP-REL-07", "rechazar asignación duplicada", "error", r7_asignacion_duplicada, lambda d: validate_domain_error("OP-REL-07", d))
     run_op("OP-REL-08", "historial de asignaciones", "normal", r8_historial_estudiante)
 
     # Documentales
@@ -524,7 +553,7 @@ def main() -> int:
     # Integradas
     run_op("OP-INT-01", "coherencia entre bases", "integracion", i1_coherencia)
 
-    output = ROOT / "docs" / "pruebas" / "evidencias" / "f5_catalogo.json"
+    output = evidence_output()
     output.write_text(json.dumps(RESULTS, indent=2, ensure_ascii=False), encoding="utf-8")
     ok = sum(1 for r in RESULTS if r["ok"])
     print(f"Catálogo ejecutado: {ok}/{len(RESULTS)} operaciones OK")
