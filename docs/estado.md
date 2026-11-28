@@ -42,20 +42,20 @@
 
 ## F5 — Catálogo de operaciones
 
-- Catálogo OP-REL/DOC/GRA/INT con 19 operaciones (normal, límite y error), ejecutables con scripts/run_catalog.py; evidencia docs/pruebas/evidencias/f5_catalogo.json (19/19 OK).
+- Catálogo OP-REL/DOC/GRA/INT con 19 operaciones (normal, límite y error), ejecutables con scripts/run_catalog.py; la evidencia histórica se conserva y se contrasta con una ejecución nueva.
 
 ## F6 — Backend, API y UI
 
 - Backend FastAPI por capas con repositorios por motor, autenticación Argon2id, sesiones, CSRF, RBAC, CRUD por base, endpoints integrados, outbox, health, diff/run/reconcile.
 - OpenAPI exportado en docs/api/openapi.json.
-- UI Vue 3 + TypeScript + Vite en rontend/ (build OK).
-- 8 pruebas de integración en ackend/tests/test_api.py, todas aprobadas.
+- UI Vue 3 + TypeScript + Vite en `frontend/`, con vistas ajustadas a los permisos de cada rol.
+- Suites separadas en `tests/unit`, `tests/integration` y `tests/e2e`.
 - Cuentas de demostración provisionadas con scripts/seed_accounts.py.
 
 ## F7 — Integración, rendimiento y auditoría
 
-- Simulación de falla parcial con Neo4j detenido/arrancado y reconciliación verificada (docs/pruebas/evidencias/f7_falla_parcial.json).
-- Rendimiento básico medido (docs/pruebas/evidencias/f7_rendimiento.json).
-- Catálogo contra la API (docs/pruebas/evidencias/f7_catalogo_api.json, 10/10 OK).
+- La simulación distingue indisponibilidad de Neo4j, ausencia confirmada de una arista y recuperación. El JSON histórico se conserva.
+- Los resultados de rendimiento históricos se distinguen de las mediciones nuevas con procedencia registrada.
+- El catálogo API verifica estado HTTP y contenido esperado con las cuentas autorizadas.
 - Informe final con matriz de siete tipos de prueba (docs/pruebas/evidencias/f7_informe_final.md).
 - README actualizado con instrucciones completas de puesta en marcha.

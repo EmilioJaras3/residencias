@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import Depends, HTTPException, Request, status
 
+from backend.config import CORS_ORIGINS
 from backend.repositories.relational import get_session_by_token
 from backend.services.auth import current_user
 
@@ -17,6 +18,7 @@ def get_current_user(request: Request) -> dict:
     user = current_user(token)
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid session")
+    csrf_protect(request)
     return user
 
 
@@ -30,6 +32,9 @@ def require_roles(*roles: str):
 
 
 def csrf_protect(request: Request) -> None:
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in CORS_ORIGINS:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="origin not allowed")
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return
     cookie = request.cookies.get("rr_csrf")

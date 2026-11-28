@@ -14,12 +14,22 @@ def create_expediente(pg_id: str) -> dict:
     return get_expediente(pg_id) or doc
 
 
-def add_reporte(pg_id: str, reporte: dict) -> dict:
-    mongo_db().expediente.update_one(
-        {"pg_id": pg_id},
-        {"$addToSet": {"reportes": reporte}},
-        upsert=True,
+def add_reporte(pg_id: str, reporte: dict) -> dict | None:
+    # No upsert: concurrent writers decide month uniqueness on the same
+    # existing document, without colliding with pg_id's unique index.
+    result = mongo_db().expediente.update_one(
+        {
+            "pg_id": pg_id,
+            "$nor": [
+                {"reportes.periodo": reporte["periodo"]},
+                {"reportes.id_reporte": reporte["id_reporte"]},
+            ],
+        },
+        {"$push": {"reportes": reporte}},
+        upsert=False,
     )
+    if result.modified_count != 1:
+        return None
     return get_expediente(pg_id)
 
 

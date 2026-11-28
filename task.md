@@ -52,7 +52,7 @@
 ## F5 — E5: catálogo de operaciones y consultas
 
 - [x] Catálogo OP-REL/DOC/GRA/INT con casos normal, límite y error (19 operaciones).
-- [x] `scripts/run_catalog.py` con evidencia JSON real por operación (`docs/pruebas/evidencias/f5_catalogo.json`, 19/19 OK).
+- [x] `scripts/run_catalog.py` genera evidencia por operación y verifica el código de error esperado. La captura histórica no sustituye una ejecución actual.
 
 ## F6 — E6: backend, API y UI funcional
 
@@ -60,17 +60,17 @@
 - [x] Autenticación individual, sesiones, CSRF y autorización RD-14.
 - [x] CRUD por base, endpoints integrados, outbox, health, diff/run/reconcile.
 - [x] OpenAPI exportado y contrato documentado (`docs/api/openapi.json`).
-- [x] UI Vue 3 + TypeScript + Vite con vistas por rol (`frontend/`, build OK).
-- [x] Pruebas unitarias/integración de servicios y endpoints (8 casos en `backend/tests`).
+- [x] UI Vue 3 + TypeScript + Vite con vistas por rol (`frontend/`).
+- [x] Suites unitarias y de integración en `tests/unit` y `tests/integration`.
 
 ## F7 — E7/E8: integración, pruebas y documentación
 
-- [x] E2E de los flujos integrados (API + UI build).
-- [x] Escenario de falla parcial con Neo4j y MongoDB, diff/reconcile.
+- [x] Suite E2E optativa para API y UI; el resultado de una ejecución no se deduce de su presencia.
+- [x] Escenario reproducible de caída de Neo4j con diff/reconcile sin borrar datos nativos de MongoDB.
 - [x] Pruebas negativas y de rendimiento básico.
 - [x] `run_catalog` contra la API con evidencia.
 - [x] Reporte con la matriz de los siete tipos de prueba.
-- [x] README verificado en copia limpia y auditoría final.
+- [x] README con comandos de arranque y verificación alineados al árbol actual.
 
 ## Registro de alcance
 

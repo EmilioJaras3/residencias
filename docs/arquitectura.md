@@ -31,6 +31,10 @@ La UI se publica como archivos estáticos de la aplicación web bajo el mismo or
 | Repositorio MongoDB | Expedientes, reportes/evaluaciones, versiones de rúbrica. | Una proyección nunca reemplaza contenido documental nativo. |
 | Repositorio Neo4j | Cuatro aristas nativas, recomendaciones y rutas. | No usa `OFRECE_PROYECTO` como contacto ni sobrescribe relaciones propias. |
 
+### Límite de las rutas de grafo implementadas
+
+`GET /api/graph/recommendations/{student_id}` y `GET /api/graph/contact-route` son las rutas de lectura de grafo implementadas actualmente. El controlador comprueba que la sesión sea de estudiante y que el identificador solicitado sea el propio; el servicio coordina las lecturas PostgreSQL/Neo4j y compone la respuesta, y los repositorios encapsulan cada motor. Una proyección de grafo ausente se informa como no disponible, no como resultado vacío; una ruta de contacto vacía confirmada conserva `existe: false`. No se documentan aquí como disponibles rutas preliminares de CRUD de relaciones que no forman parte de las rutas montadas en la aplicación.
+
 ## Interfaz funcional autorizada
 
 La UI ofrece login individual, vista de sesión actual y logout, además de vistas por rol para Estudiante, Coordinación y Asesor. El servidor autentica una cuenta aprovisionada y crea una sesión opaca, revocable y con expiración: PostgreSQL conserva únicamente el digest del token y sus marcas de tiempo/estado; la contraseña se conserva solo como hash adaptativo seguro conforme a RD-13. El navegador recibe el token únicamente en cookie del mismo origen con `HttpOnly`, `Secure` y `SameSite=Lax`; no va en Web Storage, URL, logs ni variables de build. Las llamadas UI→API autentican solo mediante esa cookie de usuario; nunca incluyen la clave API de servicio. Las mutaciones validan token anti-CSRF y `Origin`/`Referer`; el diseño requiere HTTPS para el atributo `Secure`. Cuenta inactiva bloquea solicitudes; estado de cuenta reporta `active`/`inactive` y de sesión `active`/`expired`/`revoked`, sin exponer IDs de sesión. FastAPI documenta cookies de respuesta; OWASP describe autorización, gestión de sesión y defensas CSRF. [FastAPI: Response Cookies](https://fastapi.tiangolo.com/advanced/response-cookies/), [OWASP: Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [OWASP: Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [OWASP: CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
@@ -60,10 +64,10 @@ No hay espejos completos. MongoDB y Neo4j conservan la autoridad de sus datos na
 ## Outbox, estados y reconciliación
 
 1. En una transacción PostgreSQL se escriben entidad autoritativa y `outbox_events`. Si no hay commit, no se despacha nada.
-2. Tras commit, la aplicación intenta proyectar inmediatamente de forma idempotente: MongoDB upsert por `pg_id`, usando `$setOnInsert` para crear estructura inicial y sin reemplazar `reportes`/`evaluaciones`/rúbricas existentes; Neo4j `MERGE` por `entidad.id` y mantiene únicamente nodos tipados/etiqueta derivada y `OFRECE_PROYECTO`, sin tocar aristas propias.
-3. El evento guarda `pending`/`processed`/`failed`, intentos y último error seguro. Se permite intento inicial más cuatro reintentos a 1, 2, 4 y 8 segundos; después queda `failed` para revisión, no reintenta indefinidamente. Log estructurado: request/event ID, motor, intento, duración, estado y código, sin secretos ni contenido sensible.
+2. La proyección no es automática: Coordinación ejecuta `POST /api/outbox/run` o `POST /api/outbox/reconcile`. El dispatcher reclama cada evento con `SELECT ... FOR UPDATE SKIP LOCKED` y mantiene la transacción/bloqueo PostgreSQL durante la aplicación idempotente; procesos concurrentes no reclaman la misma fila. Si el proceso cae, PostgreSQL libera el bloqueo y una fila `pending` o `processing` queda disponible para otro intento.
+3. El evento conserva `pending`/`processing`/`processed`/`failed`, intentos, `available_at` y un código de error sin texto del servidor. Se permite el intento inicial más cuatro reintentos, con esperas de 1, 2, 4 y 8 segundos; después queda `failed` para revisión, no reintenta indefinidamente. No se afirma entrega exactamente una vez: los efectos externos deben tolerar repetición.
 4. `GET /admin/sync/diff` compara IDs/proyecciones derivadas (referencias, nodos de identidad, `OFRECE_PROYECTO`) con PG. No declara drift por ausencia de contenido Mongo o relaciones nativas Neo4j.
-5. `POST /admin/sync/run` reintenta dentro del tope. `POST /admin/sync/reconcile` restaura referencias/proyecciones derivadas; no recrea ni borra contenido/relaciones nativas. No hay transacciones distribuidas ni microservicios.
+5. La reconciliación es manual y restaura proyecciones derivadas faltantes; no borra expedientes Mongo huérfanos ni contenido nativo. Al despachar una baja de proyecto se quita la arista derivada `OFRECE_PROYECTO` y se retira su nodo solo si carece de relaciones, etiquetas adicionales y propiedades propias. Si un motor no está disponible, la reconciliación lo reporta y lo omite. No hay transacciones distribuidas ni microservicios.
 
 ## Contrato de estados y errores
 
@@ -85,6 +89,8 @@ Toda respuesta integrada incluye `request_id`, estado global, estado por fuente 
 `committed` significa todos los efectos requeridos confirmados; `partial`, dato primario guardado con secundaria pendiente/fallida o lectura incompleta; `failed`, el cambio autoritativo no se confirmó. Estado de escritura por fuente: `committed`, `pending`, `failed`; estado de lectura: `available`, `absent_confirmed`, `unavailable`, `unknown` (incluye proyección faltante). Solo respuesta exitosa de la fuente confirma ausencia; error/timeout nunca se devuelve como vacío.
 
 ## Operaciones preliminares y autorización de API
+
+**Perfil integrado I-01.** `GET /api/profile/me` resuelve el estudiante desde la sesión; ningún parámetro selecciona una identidad ajena. La respuesta separa `postgresql`, `mongodb` y `neo4j` con un objeto `{status, data}` por fuente. PostgreSQL conserva la ficha y la asignación; MongoDB aporta el expediente aplicable sin crearlo durante la lectura; Neo4j aporta recomendaciones y afinidad válidas contra el catálogo relacional. Si una fuente o una dependencia falla, la operación puede quedar parcial sin descartar los demás resultados. La excepción de RD-14 solo permite el nombre y las competencias compartidas de compañeros activos en esta respuesta.
 
 Las rutas son propuestas E3, no implementación. `CRUD` ocurre solo a través de API. P/M/G = PostgreSQL/MongoDB/Neo4j.
 

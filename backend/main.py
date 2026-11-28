@@ -19,6 +19,7 @@ from backend.controllers.graph import router as graph_router
 from backend.controllers.health import router as health_router
 from backend.controllers.outbox import router as outbox_router
 from backend.controllers.projects import router as projects_router
+from backend.controllers.profile import router as profile_router
 from backend.controllers.rubrics import router as rubrics_router
 from backend.controllers.students import router as students_router
 
@@ -66,6 +67,7 @@ app.include_router(students_router)
 app.include_router(advisors_router)
 app.include_router(companies_router)
 app.include_router(projects_router)
+app.include_router(profile_router)
 app.include_router(assignments_router)
 app.include_router(expedientes_router)
 app.include_router(rubrics_router)

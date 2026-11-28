@@ -3,6 +3,19 @@ from __future__ import annotations
 from backend.db import neo4j_driver
 
 
+def entity_present(label: str, entity_id: str) -> bool:
+    queries = {
+        "estudiante": "MATCH (n:estudiante {id: $id}) RETURN count(n) > 0 AS present",
+        "empresa": "MATCH (n:empresa {id: $id}) RETURN count(n) > 0 AS present",
+    }
+    if label not in queries:
+        raise ValueError("unsupported graph label")
+    driver = neo4j_driver()
+    with driver.session(database="neo4j") as session:
+        row = session.run(queries[label], id=entity_id).single()
+    return bool(row and row["present"])
+
+
 def recommend_projects(student_id: str) -> list[dict]:
     driver = neo4j_driver()
     with driver.session(database="neo4j") as session:
@@ -17,6 +30,25 @@ def recommend_projects(student_id: str) -> list[dict]:
             )
         )
     return [{"proyecto_id": r["proyecto_id"], "coincidencias": r["coincidencias"], "competencias": r["competencias"]} for r in records]
+
+
+def peers_with_shared_competencies(student_id: str) -> list[dict]:
+    """Return peer graph identities and shared competence IDs for a student."""
+    driver = neo4j_driver()
+    with driver.session(database="neo4j") as session:
+        records = list(session.run(
+            "MATCH (e:estudiante {id: $id})-[:TIENE_COMPETENCIA]->(c:competencia) "
+            "<-[:TIENE_COMPETENCIA]-(peer:estudiante) "
+            "WHERE peer.id <> $id "
+            "WITH peer, collect(DISTINCT c.id) AS competencias "
+            "RETURN peer.id AS estudiante_id, competencias "
+            "ORDER BY estudiante_id LIMIT 100",
+            id=student_id,
+        ))
+    return [
+        {"estudiante_id": record["estudiante_id"], "competencias": record["competencias"]}
+        for record in records
+    ]
 
 
 def contact_route(student_id: str, company_id: str) -> dict:
@@ -71,9 +103,27 @@ def create_entity_node(entity_id: str, label: str) -> None:
 
 
 def delete_entity_node(entity_id: str) -> None:
+    """Remove an authoritative project's derived graph projection only."""
+
+    def remove_projection(tx):
+        tx.run(
+            "MATCH (:entidad:empresa)-[r:OFRECE_PROYECTO]->"
+            "(:entidad:proyecto_residencia {id: $id}) DELETE r",
+            id=entity_id,
+        ).consume()
+        # Nodes with native relationships, labels or properties are not removable projections.
+        tx.run(
+            "MATCH (p:entidad:proyecto_residencia {id: $id}) "
+            "WHERE NOT EXISTS { MATCH (p)--() } "
+            "AND all(label IN labels(p) WHERE label IN ['entidad', 'proyecto_residencia']) "
+            "AND all(prop IN keys(p) WHERE prop = 'id') "
+            "DELETE p",
+            id=entity_id,
+        ).consume()
+
     driver = neo4j_driver()
     with driver.session(database="neo4j") as session:
-        session.run("MATCH (n:entidad {id: $id}) DETACH DELETE n", id=entity_id).consume()
+        session.execute_write(remove_projection)
 
 
 def counts() -> dict:

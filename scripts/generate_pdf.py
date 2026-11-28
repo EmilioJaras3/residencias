@@ -1,153 +1,137 @@
+"""Generate the Spanish project overview (optional dependency: reportlab)."""
+
 from __future__ import annotations
 
-from fpdf import FPDF
+import argparse
+from pathlib import Path
+from xml.sax.saxutils import escape
 
-pdf = FPDF()
-pdf.set_auto_page_break(auto=True, margin=15)
-pdf.add_page()
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-def title(text):
-    pdf.set_font("Helvetica", "B", 16)
-    pdf.cell(0, 10, text, new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(2)
+ROOT = Path(__file__).resolve().parents[1]
+NAVY = colors.HexColor("#12304A")
+INK = colors.HexColor("#213548")
+MUTED = colors.HexColor("#43596B")
+TEAL = colors.HexColor("#006D67")
+PALE = colors.HexColor("#EDF6F5")
+RULE = colors.HexColor("#D6E3EB")
+MARGIN = 47
+WIDTH = A4[0] - 2 * MARGIN
 
-def h2(text):
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(1)
+STYLES = {
+    "label": ParagraphStyle("label", fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=TEAL, spaceAfter=7),
+    "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=32, leading=35, textColor=NAVY, spaceAfter=11),
+    "deck": ParagraphStyle("deck", fontSize=13, leading=18, textColor=MUTED, spaceAfter=14),
+    "heading": ParagraphStyle("heading", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=NAVY, spaceBefore=13, spaceAfter=6, keepWithNext=True),
+    "body": ParagraphStyle("body", fontSize=10.5, leading=14.8, textColor=INK, spaceAfter=8),
+    "cell": ParagraphStyle("cell", fontSize=10, leading=14, textColor=INK),
+    "header": ParagraphStyle("header", fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=colors.white),
+    "small": ParagraphStyle("small", fontSize=9.2, leading=13, textColor=MUTED, spaceAfter=5),
+    "code": ParagraphStyle("code", fontName="Courier", fontSize=9.3, leading=13.5, textColor=NAVY, spaceAfter=2),
+}
 
-def h3(text):
-    pdf.set_font("Helvetica", "B", 10)
-    pdf.cell(0, 6, text, new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(1)
 
-def p(text):
-    pdf.set_font("Helvetica", "", 10)
-    pdf.multi_cell(190, 5, text)
-    pdf.ln(2)
+def p(text: str, style: str = "body") -> Paragraph:
+    return Paragraph(escape(text), STYLES[style])
 
-def bullet(text):
-    pdf.set_font("Helvetica", "", 10)
-    pdf.multi_cell(190, 5, "- " + text)
 
-title("RedResidencias UPCH - Documentacion completa del proyecto")
+def grid(headers: tuple[str, ...], rows: list[tuple[str, ...]], widths: tuple[float, ...]) -> Table:
+    data = [[p(h, "header") for h in headers]]
+    data.extend([p(cell, "cell") for cell in row] for row in rows)
+    table = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT")
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [PALE, colors.white]),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LINEBELOW", (0, -1), (-1, -1), 0.6, RULE),
+    ]))
+    return table
 
-p("Aplicacion web para gestionar residencias profesionales y servicio social. "
-  "Una sola aplicacion conectada por API a tres repositorios especializados: "
-  "PostgreSQL (fuente de verdad), MongoDB (expedientes y rubricas) y Neo4j (competencias y contactos). "
-  "Desarrollado como proyecto integrador de Ingenieria de Datos en la Universidad Politecnica de Chiapas.")
 
-h2("1. Objetivo")
-p("Permitir que estudiantes, asesores y coordinacion gestionen residencias profesionales "
-  "y servicio social con trazabilidad entre identidad, expedientes documentales y red de contactos, "
-  "manteniendo coherencia entre tres bases de datos heterogeneas mediante un outbox transaccional.")
+def footer(canvas, document) -> None:
+    canvas.saveState()
+    canvas.setTitle("RedResidencias UPCh | Resumen de entrega")
+    canvas.setAuthor("Proyecto RedResidencias UPCh")
+    canvas.setStrokeColor(RULE)
+    canvas.line(MARGIN, 43, A4[0] - MARGIN, 43)
+    canvas.setFillColor(MUTED)
+    canvas.setFont("Helvetica", 9)
+    canvas.drawString(MARGIN, 28, "RedResidencias UPCh  /  Proyecto integrador de bases de datos")
+    canvas.drawRightString(A4[0] - MARGIN, 28, str(document.page))
+    canvas.restoreState()
 
-h2("2. Stack tecnologico")
-bullet("Backend: FastAPI (Python 3.13), Psycopg 3, PyMongo, driver oficial de Neo4j.")
-bullet("Frontend: Vue 3 + TypeScript + Vite, Three.js (fondo 3D), GSAP + ScrollTrigger (scrollytelling).")
-bullet("Bases: PostgreSQL 16.13, MongoDB 8.0.38, Neo4j 2026.10.2 Community.")
-bullet("Pruebas: pytest (56 casos: 38 de base + 8 de API + 4 E2E Playwright + 6 unitarios).")
-bullet("Infraestructura: Docker Compose aislado, puertos 55433/57018/57688/8001/5173.")
-bullet("CI/CD: GitHub Actions (pytest + build frontend).")
-bullet("Repositorio: https://github.com/EmilioJaras3/residencias")
 
-h2("3. Arquitectura")
-p("Capas: UI (Vue) -> REST API (FastAPI) -> servicios -> repositorios por motor -> bases. "
-  "PostgreSQL es la fuente de verdad de identidad, catalogo, estado de asignacion y outbox. "
-  "MongoDB guarda expedientes y rubricas versionadas. Neo4j guarda competencias y contactos. "
-  "La proyeccion a bases derivadas se hace mediante un outbox transaccional con diff, run y reconcile. "
-  "Autenticacion: Argon2id, sesiones revocables en BD, cookie HttpOnly same-origin, CSRF double-submit, "
-  "RBAC por rol (ESTUDIANTE, COORDINACION, ASESOR).")
+def generate(output: Path) -> None:
+    page1 = [
+        p("GUÍA PARA REVISAR LA ENTREGA", "label"),
+        p("RedResidencias UPCh", "title"),
+        p("Una aplicación para gestionar residencias profesionales y servicio social con tres motores de datos.", "deck"),
+        p("Propósito y alcance", "heading"),
+        p("Coordinación administra estudiantes, proyectos y asignaciones. Estudiantes consultan sus datos, expedientes y recomendaciones. Los asesores trabajan con las asignaciones que les corresponden."),
+        p("Responsabilidades por motor", "heading"),
+        grid(("Motor", "Datos oficiales y uso"), [
+            ("PostgreSQL", "Identidades, cupos, estados y asignaciones. Confirma la escritura primaria y su evento outbox en una misma transacción."),
+            ("MongoDB", "Expedientes, reportes, evaluaciones y versiones de rúbrica. Conserva contenido nativo."),
+            ("Neo4j", "Relaciones de competencias y contacto. La arista OFRECE_PROYECTO se deriva del dato relacional."),
+        ], (112, WIDTH - 112)),
+        p("Integración y consistencia", "heading"),
+        p("La recomendación combina coincidencias de Neo4j con elegibilidad y disponibilidad del catálogo relacional. La interfaz recibe un resultado único por API; no accede a los motores."),
+        p("La API indica si una proyección quedó pendiente. Coordinación puede despachar y reconciliar; la reparación no elimina los expedientes nativos de MongoDB."),
+        p("Documentos de referencia", "heading"),
+        grid(("Contenido", "Ubicación"), [
+            ("Propuesta y modelado", "docs/propuesta.md y docs/modelos/"),
+            ("Arquitectura y tecnologías", "docs/arquitectura.md y docs/decisiones-tecnologicas.md"),
+            ("Catálogo y contrato HTTP", "docs/catalogo-operaciones.md y docs/api/openapi.json"),
+            ("Pruebas e instalación", "docs/pruebas/evidencias/f7_informe_final.md y README.md"),
+        ], (164, WIDTH - 164)),
+    ]
 
-h2("4. Bases de datos")
-h3("4.1 PostgreSQL - 11 tablas")
-p("identidad, carrera, empresa, competencia, estudiante, asesor, proyecto_residencia, "
-  "asignacion, cuenta_usuario, sesion_usuario, outbox_events. "
-  "Funcion fn_crear_asignacion con SELECT ... FOR UPDATE, validacion de cupo, unicidad activa "
-  "(indice parcial) y errores de dominio RR001 (cupo agotado), RR002 (asignacion duplicada), "
-  "RR003 (proyecto cerrado/inexistente), RR004 (estudiante/asesor invalido). "
-  "17 FK, 20 checks nombrados, 26 indices.")
-h3("4.2 MongoDB - 2 colecciones")
-p("expediente y catalogo_rubricas con validadores $jsonSchema estrictos "
-  "(validationAction: error, validationLevel: strict, additionalProperties: false) e indices unicos por pg_id. "
-  "Actualizacion anidada con arrayFilters para editar evaluaciones sin alterar las demas.")
-h3("4.3 Neo4j - 6 etiquetas, 5 relaciones")
-p("Restriccion de unicidad sobre entidad.id. Etiquetas: entidad, estudiante, egresado, empresa, "
-  "proyecto_residencia, competencia. Relaciones: TIENE_COMPETENCIA, REQUIERE_COMPETENCIA, "
-  "CONOCE_EGRESADO, VINCULADO_A, OFRECE_PROYECTO. Semilla: 12 entidades, 17 relaciones.")
+    page2 = [
+        p("PUESTA EN MARCHA Y EVIDENCIA", "label"),
+        p("Reproducir la revisión", "title"),
+        p("Use un entorno local aislado y siga el README para instalar dependencias y configurar los puertos.", "deck"),
+        p("Arranque local", "heading"),
+        p("Cree .env a partir de .env.example con valores de prueba. No incluya credenciales reales en la entrega."),
+        p("docker compose --env-file .env up -d --wait", "code"),
+        p("python scripts/bootstrap.py", "code"),
+        p("python scripts/seed_accounts.py", "code"),
+        p("python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001", "code"),
+        p("Desde frontend/, instale las dependencias descritas en el README y luego ejecute npm run dev en otra terminal."),
+        p("Resultados verificados", "heading"),
+        grid(("Verificación", "Resultado"), [
+            ("Bases, unidades e integración", "124 pruebas Python aprobadas con el perfil integrado."),
+            ("Catálogo directo", "19/19 en la versión final; OP-INT-01 devolvió código cero y OP-REL-07 confirmó RR002."),
+            ("Interfaz y catálogo API", "12 E2E Chromium, 7 pruebas del cliente y 10/10 comprobaciones de API."),
+            ("Falla parcial", "En la auditoría previa se informó la proyección pendiente, se detectó la arista faltante y se confirmó su recuperación."),
+            ("Rendimiento básico", "Versión final: 100 solicitudes secuenciales en cinco endpoints; no es una prueba de carga."),
+        ], (218, WIDTH - 218)),
+        Spacer(1, 5),
+        p("Evidencia de un entorno local aislado sobre f68b5d2 con los parches aplicados. El informe F7 distingue las ejecuciones nuevas de las capturas históricas.", "small"),
+        p("Perfil integrado I-01", "heading"),
+        p("Mi perfil reúne la ficha y la asignación, el expediente, las recomendaciones y los compañeros afines. Cada fuente muestra su propio estado. La excepción de RD-14 solo expone el nombre y las competencias compartidas de compañeros activos, no sus registros ni identificadores."),
+    ]
 
-h2("5. Interfaz web")
-p("Landing scrollytelling en / con fondo 3D (Three.js, 1800 particulas rotando), hero animado con GSAP, "
-  "seccion de 6 features que se revelan al hacer scroll (ScrollTrigger), grid de los 3 motores. "
-  "Dashboard en /app con glassmorphism, topbar con logo RR, tabs por modulo, validacion y estados de carga. "
-  "Login con card centrada, loading state y manejo de error. Estilos: variables CSS, gradientes radial, "
-  "backdrop-filter blur, botones con gradiente y hover.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    document = SimpleDocTemplate(
+        str(output), pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN,
+        topMargin=52, bottomMargin=65, invariant=1,
+    )
+    document.build([*page1, PageBreak(), *page2], onFirstPage=footer, onLaterPages=footer)
 
-h2("6. API REST")
-p("CRUD por base (estudiantes, asesores, empresas, proyectos, asignaciones, expedientes, rubricas), "
-  "endpoints integrados, outbox (list, run, diff, reconcile), recomendacion por competencias, "
-  "ruta de contacto, health, paginacion (limit/offset), rate limiting (120 req/min por IP), "
-  "logging estructurado. OpenAPI exportado en docs/api/openapi.json.")
 
-h2("7. Pruebas")
-p("56 casos: 38 de base (13 relacionales, 9 documentales, 8 de grafo, 8 de coherencia) + "
-  "6 unitarios (auth, diff con mocks) + 8 de integracion API + 4 E2E Playwright (login, tabs, "
-  "crear estudiante via UI, recomendacion). Catologos: 19/19 directo, 10/10 contra la API. "
-  "Incluye concurrencia por ultimo cupo, rollback explicito, falla parcial y reconciliacion, "
-  "rendimiento basico (p95 <= 236 ms).")
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "docs" / "RedResidencias_UPCH.pdf")
+    args = parser.parse_args()
+    generate(args.output)
 
-h2("8. Semilla de datos")
-p("2 carreras, 3 estudiantes (Lucia ACTIVO, Mateo ACTIVO, Ana EGRESADO), 3 asesores, 2 empresas, "
-  "3 proyectos (Seguimiento CERRADO, Monitoreo ABIERTO, Cartografia ABIERTO), 4 competencias, "
-  "2 asignaciones (Lucia->Seguimiento ACTIVA, Ana->Cartografia FINALIZADA). "
-  "Grafo: Lucia y Mateo tienen SIG y muestreo; Ana tiene SIG y teledeteccion. "
-  "Proyectos requieren: Seguimiento SIG+gestion, Monitoreo SIG+muestreo, Cartografia SIG+teledeteccion. "
-  "Mateo conoce a Ana; Ana vinculada a Andina. G-01: Monitoreo (2 coincidencias) antes que Cartografia (1).")
 
-h2("9. Puesta en marcha")
-p("1. docker compose up -d --wait\n"
-  "2. python -m venv .venv && pip install -r requirements-dev.txt\n"
-  "3. python scripts/bootstrap.py\n"
-  "4. python scripts/seed_accounts.py\n"
-  "5. python scripts/check_consistency.py\n"
-  "6. uvicorn backend.main:app --port 8001\n"
-  "7. cd frontend && npm install && npm run dev\n"
-  "Frontend: http://localhost:5173 | API: http://127.0.0.1:8001 | Docs: /docs")
-
-h2("10. Credenciales de demostracion")
-p("Contrasena para todas: RedResidencias2026! (configurable con SEED_PASSWORD)\n"
-  "coordinacion@redresidencias.upch (COORDINACION)\n"
-  "lucia@, mateo@, ana@redresidencias.upch (ESTUDIANTE)\n"
-  "asesora@, asesor.horizonte@, asesora.andina@redresidencias.upch (ASESOR)")
-
-h2("11. Evidencias")
-p("docs/pruebas/evidencias/: f0_versiones.md, f4_bootstrap.md, f4_postgresql.md, f4_documental.md, "
-  "f4_grafo.md, f4_pruebas.md, f5_catalogo.json, f7_falla_parcial.json, f7_rendimiento.json, "
-  "f7_catalogo_api.json, f7_informe_final.md. OpenAPI: docs/api/openapi.json.")
-
-h2("12. Skills utilizadas")
-p("frontend-design (rediseño visual), find-skills (busqueda de skills de scroll/3D), "
-  "generate_image (intento fallido por saldo). El resto fue ingenieria directa: backend, pruebas, "
-  "scripts, DDL, validadores, documentacion y PDF.")
-
-h2("13. Fases del proyecto")
-p("F0: Entorno (Docker, versiones). F1: Propuesta (4 casos de uso). F2: Modelado (3 motores, RD-01 a RD-14). "
-  "F3: Arquitectura (capas, outbox, decisiones). F4: Bases (DDL, validadores, semilla, 38 pruebas). "
-  "F5: Catalogo (19 operaciones). F6: Backend + UI (FastAPI, Vue, auth, OpenAPI). "
-  "F7: Integracion (falla parcial, rendimiento, E2E, informe final).")
-
-h2("14. Referencias")
-p("[1] PostgreSQL docs: https://www.postgresql.org/docs/\n"
-  "[2] MongoDB manual: https://www.mongodb.com/docs/manual/\n"
-  "[3] Neo4j docs: https://neo4j.com/docs/\n"
-  "[4] FastAPI: https://fastapi.tiangolo.com/\n"
-  "[5] Vue 3: https://vuejs.org/guide/\n"
-  "[6] Fowler, Polyglot Persistence: https://martinfowler.com/bliki/PolyglotPersistence.html\n"
-  "[7] Richardson, Transactional Outbox: https://microservices.io/patterns/data/transactional-outbox.html\n"
-  "[8] Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017\n"
-  "[9] Richardson, Microservices Patterns, Manning, 2018\n"
-  "[10] Newman, Building Microservices, 2nd ed., O'Reilly, 2021")
-
-pdf.output("docs/RedResidencias_UPCH.pdf")
-print("PDF generado: docs/RedResidencias_UPCH.pdf")
-
+if __name__ == "__main__":
+    main()

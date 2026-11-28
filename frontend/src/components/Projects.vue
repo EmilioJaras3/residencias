@@ -3,6 +3,7 @@
     <h2>Proyectos</h2>
     <p v-if="loading" class="hint">Cargando…</p>
     <p class="err" v-if="error">{{ error }}</p>
+    <p v-if="notice" role="status">{{ notice }}</p>
     <div v-if="isCoord">
       <input v-model="form.nombre" placeholder="nombre" :disabled="saving" />
       <select v-model="form.modalidad" :disabled="saving"><option>RESIDENCIA</option><option>SERVICIO_SOCIAL</option></select>
@@ -30,12 +31,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
-import { api } from "../api";
+import { api, projectionNotice } from "../api";
 
 const projects = ref<any[]>([]);
 const cupo = ref<Record<string, number>>({});
 const form = ref({ nombre: "", modalidad: "RESIDENCIA", cupo: 1, empresa_id: "10000000-0000-4000-8000-000000000401", estado: "ABIERTO" });
 const error = ref("");
+const notice = ref("");
 const loading = ref(false);
 const saving = ref(false);
 const user = JSON.parse(localStorage.getItem("user") || "null");
@@ -52,9 +54,10 @@ async function load() {
   finally { loading.value = false; }
 }
 async function create() {
-  error.value = ""; saving.value = true;
+  error.value = ""; notice.value = ""; saving.value = true;
   try {
-    await api("/projects", { method: "POST", body: JSON.stringify(form.value) });
+    const result = await api("/projects", { method: "POST", body: JSON.stringify(form.value) });
+    notice.value = projectionNotice(result);
     form.value.nombre = "";
     await load();
   } catch (e: any) { error.value = e.message; }
@@ -62,9 +65,9 @@ async function create() {
 }
 async function remove(id: string) {
   if (!confirm("¿Eliminar proyecto?")) return;
-  error.value = ""; saving.value = true;
+  error.value = ""; notice.value = ""; saving.value = true;
   try {
-    await api(`/projects/${id}`, { method: "DELETE" });
+    notice.value = projectionNotice(await api(`/projects/${id}`, { method: "DELETE" }));
     await load();
   } catch (e: any) { error.value = e.message; }
   finally { saving.value = false; }

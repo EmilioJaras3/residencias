@@ -1,126 +1,172 @@
 #!/usr/bin/env python3
-"""Simulación de falla parcial (F7).
-
-Detiene Neo4j, crea un proyecto (el evento queda pendiente y el diff reporta
-la arista faltante), reinicia Neo4j, ejecuta reconcile y verifica que el diff
-quede limpio.
-"""
+"""Reproduce una falla parcial solo en un proyecto Compose aislado."""
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
+import re
 import subprocess
 import time
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "http://127.0.0.1:8001"
-PASSWORD = "RedResidencias2026!"
+AUDIT_PROJECT = re.compile(r"redresidencias-audit-[a-z0-9][a-z0-9_-]*")
 
 
-def compose(*args: str) -> None:
+def audit_project_name() -> str:
+    project = os.environ.get("COMPOSE_PROJECT_NAME", "")
+    if not AUDIT_PROJECT.fullmatch(project):
+        raise ValueError("COMPOSE_PROJECT_NAME debe nombrar un entorno redresidencias-audit-<id> aislado.")
+    return project
+
+
+def compose(project: str, *args: str) -> None:
     subprocess.run(
-        ["docker", "compose", "--project-name", "redresidencias-upch", "--file", "docker-compose.yml", "--env-file", ".env", *args],
+        ["docker", "compose", "--project-name", project, "--file", "docker-compose.yml", "--env-file", ".env", *args],
         cwd=ROOT,
         check=True,
     )
 
 
-def wait_health(timeout: int = 120) -> None:
-    deadline = time.time() + timeout
-    while time.time() < deadline:
+def offer_is_missing(diff: dict, project_id: str) -> bool:
+    return diff.get("neo4j_available") is True and any(
+        item.get("source") == "neo4j"
+        and item.get("entity") == "OFRECE_PROYECTO"
+        and item.get("id") == project_id
+        for item in diff.get("missing_in_derived", [])
+    )
+
+
+def wait_for_graph(client: httpx.Client, available: bool, timeout: int = 120) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
         try:
-            r = httpx.get(f"{BASE}/api/health", timeout=5)
-            if r.status_code == 200 and r.json().get("neo4j"):
+            response = client.get("/api/health", timeout=5)
+            if response.is_success and response.json().get("neo4j") is available:
                 return
-        except Exception:  # noqa: BLE001
+        except (httpx.RequestError, ValueError):
             pass
         time.sleep(2)
-    raise RuntimeError("Neo4j no volvió a estar healthy")
+    raise RuntimeError(f"Neo4j no alcanzó el estado de disponibilidad esperado: {available}.")
+
+
+def fetch_diff(client: httpx.Client) -> dict:
+    response = client.get("/api/outbox/diff")
+    response.raise_for_status()
+    return response.json()
+
+
+def run_scenario(client: httpx.Client, project: str) -> dict:
+    wait_for_graph(client, True)
+    initial = fetch_diff(client)
+    if initial.get("ok") is not True:
+        raise RuntimeError("La prueba requiere un entorno aislado inicialmente coherente.")
+
+    graph_stopped = False
+    project_id = None
+    try:
+        graph_stopped = True
+        compose(project, "stop", "neo4j")
+        wait_for_graph(client, False)
+        response = client.post(
+            "/api/projects",
+            json={
+                "nombre": f"Proyecto de prueba {uuid.uuid4().hex[:8]}",
+                "modalidad": "RESIDENCIA",
+                "cupo": 1,
+                "empresa_id": "10000000-0000-4000-8000-000000000401",
+                "estado": "ABIERTO",
+            },
+        )
+        response.raise_for_status()
+        write = response.json()
+        project_id = write["id"]
+        if write.get("operation_status") != "partial" or write.get("projection_status") != "pending":
+            raise RuntimeError("La API no informó que el cambio confirmado tenía una proyección pendiente.")
+
+        outage = fetch_diff(client)
+        if outage.get("neo4j_available") is not False or outage.get("ok") is not False:
+            raise RuntimeError("El diff no distinguió la indisponibilidad de Neo4j.")
+
+        compose(project, "start", "neo4j")
+        wait_for_graph(client, True)
+        graph_stopped = False
+        before_repair = fetch_diff(client)
+        if not offer_is_missing(before_repair, project_id):
+            raise RuntimeError("Con Neo4j disponible, el diff no identificó la arista del proyecto de prueba.")
+
+        reconciliation = client.post("/api/outbox/reconcile")
+        reconciliation.raise_for_status()
+        after_repair = fetch_diff(client)
+        if after_repair.get("ok") is not True:
+            raise RuntimeError("La reconciliación no dejó el entorno coherente.")
+
+        return {
+            "project_id": project_id,
+            "initial_diff": initial,
+            "write": {
+                "http_status": response.status_code,
+                "operation_status": write["operation_status"],
+                "projection_status": write["projection_status"],
+            },
+            "outage_diff": outage,
+            "diff_before_repair": before_repair,
+            "diff_after_repair": after_repair,
+            "reconciliation": reconciliation.json(),
+        }
+    finally:
+        if graph_stopped:
+            compose(project, "start", "neo4j")
+            wait_for_graph(client, True)
+        if project_id is not None:
+            client.delete(f"/api/projects/{project_id}").raise_for_status()
+            client.post("/api/outbox/run").raise_for_status()
+            if fetch_diff(client).get("ok") is not True:
+                raise RuntimeError("La limpieza de la prueba no dejó el entorno coherente.")
 
 
 def main() -> int:
-    client = httpx.Client(base_url=BASE, timeout=30)
-    login = client.post("/api/auth/login", json={"username": "coordinacion@redresidencias.upch", "password": PASSWORD})
-    login.raise_for_status()
-    csrf = login.json()["csrf_token"]
-    headers = {"X-CSRF-Token": csrf}
-
-    # 1. detener Neo4j
-    print("[1] Deteniendo Neo4j...")
-    compose("stop", "neo4j")
-    time.sleep(3)
-
-    # 2. crear proyecto (evento outbox queda pendiente; proyección Neo4j no se aplica)
-    print("[2] Creando proyecto con Neo4j caído...")
-    import uuid
-
-    nombre = f"Proyecto falla parcial {uuid.uuid4().hex[:6]}"
-    r = client.post(
-        "/api/projects",
-        json={
-            "nombre": nombre,
-            "modalidad": "RESIDENCIA",
-            "cupo": 1,
-            "empresa_id": "10000000-0000-4000-8000-000000000401",
-            "estado": "ABIERTO",
-        },
-        headers=headers,
+    parser = argparse.ArgumentParser(
+        description="Detiene y recupera Neo4j únicamente en un proyecto Compose de auditoría aislado."
     )
-    r.raise_for_status()
-    project_id = r.json()["id"]
-    print(f"    proyecto creado: {project_id}")
+    parser.add_argument("--output", type=Path, help="Ruta opcional de la evidencia; por defecto se imprime en stdout.")
+    args = parser.parse_args()
+    load_dotenv(ROOT / ".env")
+    try:
+        project = audit_project_name()
+        port = int(os.environ["API_PORT"])
+        password = os.environ["SEED_PASSWORD"]
+        if port == 8001 or not 1 <= port <= 65535 or not password:
+            raise ValueError("Configurá un API_PORT distinto al de desarrollo y un SEED_PASSWORD de prueba.")
+    except (ValueError, KeyError) as exc:
+        parser.error(str(exc))
 
-    # diff debe reportar la arista faltante
-    diff1 = client.get("/api/outbox/diff", headers=headers).json()
-    print(f"[3] diff con Neo4j caído: missing={len(diff1['missing_in_derived'])} extra={len(diff1['extra_in_derived'])}")
-
-    # 3. reiniciar Neo4j
-    print("[4] Reiniciando Neo4j...")
-    compose("start", "neo4j")
-    wait_health()
-    time.sleep(10)
-    print("    Neo4j healthy.")
-
-    # 4. reconcile
-    print("[5] Reconciliando...")
-    rec = client.post("/api/outbox/reconcile", headers=headers).json()
-    print(f"    repaired={rec['repaired']}")
-    # wait for reconcile to take effect (retry instead of fixed sleep)
-    for _ in range(10):
-        time.sleep(2)
-        diff2 = client.get("/api/outbox/diff", headers=headers).json()
-        if diff2.get("ok"):
-            break
-    print(f"    diff después: missing={len(diff2['missing_in_derived'])} extra={len(diff2['extra_in_derived'])} ok={diff2['ok']}")
-
-    # cleanup project
-    client.delete(f"/api/projects/{project_id}", headers=headers)
-    client.post("/api/outbox/run", headers=headers)
-    client.post("/api/outbox/reconcile", headers=headers)
-    # also clean the earlier orphan project from the first failed run
-    # (best effort: reconcile already handled all pg/neo4j drift)
-
-    output = ROOT / "docs" / "pruebas" / "evidencias" / "f7_falla_parcial.json"
-    output.write_text(
-        json.dumps(
-            {
-                "project_id": project_id,
-                "diff_antes": diff1,
-                "diff_despues": diff2,
-                "repaired": rec["repaired"],
-            },
-            indent=2,
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
+    with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=30) as client:
+        login = client.post(
+            "/api/auth/login",
+            json={"username": "coordinacion@redresidencias.upch", "password": password},
+        )
+        login.raise_for_status()
+        client.headers["X-CSRF-Token"] = login.json()["csrf_token"]
+        evidence = run_scenario(client, project)
+    evidence.update(
+        generated_at_utc=datetime.now(timezone.utc).isoformat(),
+        revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        working_tree_dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
+        compose_project=project,
     )
-    print(f"Evidencia: {output}")
-    assert diff1["missing_in_derived"], "se esperaba divergencia con Neo4j caído"
-    assert diff2["ok"], "el reconcile no dejó el diff limpio"
-    print("OK: falla parcial simulada y reparada.")
+    rendered = json.dumps(evidence, indent=2, ensure_ascii=False) + "\n"
+    if args.output is not None:
+        args.output.write_text(rendered, encoding="utf-8")
+    else:
+        print(rendered, end="")
     return 0
 
 

@@ -31,5 +31,11 @@ def health():
     except Exception:
         pass
     status = "ok" if (pg_ok and mongo_ok and neo_ok) else "degraded"
-    return HealthOut(status=status, postgres=pg_ok, mongo=mongo_ok, neo4j=neo_ok, pending_outbox=pending_count())
+    try:
+        pending = pending_count()
+    except Exception:
+        pending = None
+        pg_ok = False
+        status = "degraded"
+    return HealthOut(status=status, postgres=pg_ok, mongo=mongo_ok, neo4j=neo_ok, pending_outbox=pending)
 

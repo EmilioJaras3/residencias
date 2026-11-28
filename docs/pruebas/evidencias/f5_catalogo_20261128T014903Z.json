@@ -1,0 +1,444 @@
+[
+  {
+    "code": "OP-REL-01",
+    "name": "listar estudiantes por carrera",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "total": 3,
+      "estudiantes": [
+        "10000000-0000-4000-8000-000000000203",
+        "10000000-0000-4000-8000-000000000201",
+        "10000000-0000-4000-8000-000000000202"
+      ]
+    },
+    "elapsed_ms": 72.64,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:53.011114+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-REL-02",
+    "name": "crear estudiante válido",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "creado_y_limpiado": "d0fc081d-cff3-4566-975e-1fc108e20a10",
+      "matricula": "CAT1cc580af"
+    },
+    "elapsed_ms": 83.11,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:53.272080+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-REL-03",
+    "name": "rechazar estudiante con carrera inexistente",
+    "kind": "error",
+    "ok": true,
+    "detail": {
+      "rechazado": true,
+      "sqlstate": "23503"
+    },
+    "elapsed_ms": 64.32,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:53.443586+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-REL-04",
+    "name": "consultar cupo disponible",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "proyecto": "10000000-0000-4000-8000-000000000502",
+      "cupo": 2,
+      "ocupacion_activa": 0
+    },
+    "elapsed_ms": 89.89,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:53.643725+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-REL-05",
+    "name": "crear asignación válida",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "asignacion_creada_y_limpiada": "f49f945c-7cde-433c-b271-dc0858313f92"
+    },
+    "elapsed_ms": 132.99,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:53.883226+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-REL-06",
+    "name": "rechazar proyecto cerrado",
+    "kind": "error",
+    "ok": true,
+    "detail": {
+      "rechazado": true,
+      "sqlstate": "RR003",
+      "proyecto": "0501 (CERRADO)"
+    },
+    "elapsed_ms": 63.34,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.019419+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-REL-07",
+    "name": "rechazar asignación duplicada",
+    "kind": "error",
+    "ok": true,
+    "detail": {
+      "rechazado": true,
+      "sqlstate": "RR002",
+      "estudiante": "10000000-0000-4000-8000-000000000201"
+    },
+    "elapsed_ms": 54.54,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.162400+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-REL-08",
+    "name": "historial de asignaciones",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "estudiante": "10000000-0000-4000-8000-000000000201",
+      "total": 1,
+      "estados": [
+        "ACTIVA"
+      ]
+    },
+    "elapsed_ms": 48.21,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.293018+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-DOC-01",
+    "name": "expediente válido aceptado",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "insertado_y_limpiado": true,
+      "documentos_verificados": 1
+    },
+    "elapsed_ms": 61.74,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.417766+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-DOC-02",
+    "name": "leer expediente por pg_id",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "pg_id": "10000000-0000-4000-8000-000000000701",
+      "reportes": 1
+    },
+    "elapsed_ms": 36.36,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.546854+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-DOC-03",
+    "name": "actualización anidada de respuesta",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "modified_count": 1
+    },
+    "elapsed_ms": 41.05,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.674321+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-DOC-04",
+    "name": "rechazar periodo inválido",
+    "kind": "error",
+    "ok": true,
+    "detail": {
+      "rechazado": true,
+      "code": 121
+    },
+    "elapsed_ms": 49.16,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.800154+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-DOC-05",
+    "name": "rechazar pg_id duplicado",
+    "kind": "error",
+    "ok": true,
+    "detail": {
+      "rechazado": true,
+      "code": 11000
+    },
+    "elapsed_ms": 44.55,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:54.927519+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-DOC-06",
+    "name": "consultar rúbrica por empresa+carrera+versión",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "empresa": "10000000-0000-4000-8000-000000000401",
+      "carrera": "10000000-0000-4000-8000-000000000101",
+      "version": 1,
+      "criterios": [
+        "metodo_ambiental",
+        "seguridad_campo"
+      ]
+    },
+    "elapsed_ms": 45.18,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:55.062786+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-GRA-01",
+    "name": "recomendación por competencias",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "estudiante": "10000000-0000-4000-8000-000000000202",
+      "resultados": [
+        [
+          "10000000-0000-4000-8000-000000000502",
+          2
+        ],
+        [
+          "10000000-0000-4000-8000-000000000501",
+          1
+        ],
+        [
+          "10000000-0000-4000-8000-000000000503",
+          1
+        ]
+      ]
+    },
+    "elapsed_ms": 1015.13,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:56.142325+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-GRA-02",
+    "name": "ruta de contacto",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "nodos": [
+        "10000000-0000-4000-8000-000000000202",
+        "10000000-0000-4000-8000-000000000203",
+        "10000000-0000-4000-8000-000000000402"
+      ],
+      "saltos": 2
+    },
+    "elapsed_ms": 611.35,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:56.831716+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-GRA-03",
+    "name": "conteos por etiqueta y relación",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "etiquetas": {
+        "entidad": 12,
+        "estudiante": 3,
+        "egresado": 1,
+        "proyecto_residencia": 3,
+        "empresa": 2,
+        "competencia": 4
+      },
+      "relaciones": {
+        "TIENE_COMPETENCIA": 6,
+        "REQUIERE_COMPETENCIA": 6,
+        "CONOCE_EGRESADO": 1,
+        "VINCULADO_A": 1,
+        "OFRECE_PROYECTO": 3
+      }
+    },
+    "elapsed_ms": 501.12,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:57.429656+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-GRA-04",
+    "name": "MERGE idempotente",
+    "kind": "normal",
+    "ok": true,
+    "detail": {
+      "nodos": 2,
+      "relaciones": 1
+    },
+    "elapsed_ms": 1008.9,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:48:58.484427+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "OP-INT-01",
+    "name": "coherencia entre bases",
+    "kind": "integracion",
+    "ok": true,
+    "detail": {
+      "returncode": 0,
+      "ultima_linea": "OK: identificadores y proyecciones coherentes entre las tres bases."
+    },
+    "elapsed_ms": 4821.12,
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:03.387842+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "direct database operation",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  }
+]

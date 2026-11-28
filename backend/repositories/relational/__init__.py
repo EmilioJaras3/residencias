@@ -200,9 +200,40 @@ def delete_asesor(aid: str) -> bool:
 
 
 # ---- estudiantes ----
-def list_estudiantes(carrera_id: str | None = None, estado: str | None = None, limit: int | None = None, offset: int = 0) -> list[dict]:
+def _student_access_scope(
+    rol: str | None, estudiante_id: str | None, asesor_id: str | None
+) -> tuple[str, list] | None:
+    """Return a parameterized student visibility predicate; None preserves legacy unscoped calls."""
+    if rol is None or rol == "COORDINACION":
+        return None
+    if rol == "ESTUDIANTE" and estudiante_id:
+        return "id=%s", [estudiante_id]
+    if rol == "ASESOR" and asesor_id:
+        return (
+            "EXISTS (SELECT 1 FROM asignacion a WHERE a.estudiante_id=estudiante.id "
+            "AND a.estado='ACTIVA' AND (a.asesor_academico_id=%s OR a.asesor_empresa_id=%s))",
+            [asesor_id, asesor_id],
+        )
+    return "FALSE", []
+
+
+def list_estudiantes(
+    carrera_id: str | None = None,
+    estado: str | None = None,
+    limit: int | None = None,
+    offset: int = 0,
+    *,
+    rol: str | None = None,
+    estudiante_id: str | None = None,
+    asesor_id: str | None = None,
+) -> list[dict]:
     q = "SELECT id, matricula, nombre, carrera_id, estado FROM estudiante WHERE TRUE"
     params: list = []
+    scope = _student_access_scope(rol, estudiante_id, asesor_id)
+    if scope:
+        predicate, scope_params = scope
+        q += f" AND {predicate}"
+        params.extend(scope_params)
     if carrera_id:
         q += " AND carrera_id=%s"
         params.append(carrera_id)
@@ -216,8 +247,21 @@ def list_estudiantes(carrera_id: str | None = None, estado: str | None = None, l
     return fetch_all(q, params)
 
 
-def get_estudiante(sid: str) -> dict | None:
-    return fetch_one("SELECT id, matricula, nombre, carrera_id, estado FROM estudiante WHERE id=%s", (sid,))
+def get_estudiante(
+    sid: str,
+    *,
+    rol: str | None = None,
+    estudiante_id: str | None = None,
+    asesor_id: str | None = None,
+) -> dict | None:
+    q = "SELECT id, matricula, nombre, carrera_id, estado FROM estudiante WHERE id=%s"
+    params: list = [sid]
+    scope = _student_access_scope(rol, estudiante_id, asesor_id)
+    if scope:
+        predicate, scope_params = scope
+        q += f" AND {predicate}"
+        params.extend(scope_params)
+    return fetch_one(q, tuple(params))
 
 
 def create_estudiante(matricula: str, nombre: str, carrera_id: str, estado: str) -> dict:
@@ -287,13 +331,18 @@ def get_proyecto(pid: str) -> dict | None:
 def create_proyecto(nombre: str, modalidad: str, cupo: int, empresa_id: str, estado: str) -> dict:
     pid = new_uuid()
     conn = pg_conn()
-    with conn.cursor() as cur:
-        cur.execute("INSERT INTO identidad (id, tipo) VALUES (%s, 'PROYECTO_RESIDENCIA')", (pid,))
-        cur.execute(
-            "INSERT INTO proyecto_residencia (id, nombre, modalidad, cupo, empresa_id, estado) VALUES (%s, %s, %s, %s, %s, %s)",
-            (pid, nombre, modalidad, cupo, empresa_id, estado),
-        )
-    conn.commit()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO identidad (id, tipo) VALUES (%s, 'PROYECTO_RESIDENCIA')", (pid,))
+            cur.execute(
+                "INSERT INTO proyecto_residencia (id, nombre, modalidad, cupo, empresa_id, estado) VALUES (%s, %s, %s, %s, %s, %s)",
+                (pid, nombre, modalidad, cupo, empresa_id, estado),
+            )
+            _insert_outbox_event(cur, "proyecto.creado", "proyecto_residencia", pid, {"empresa_id": empresa_id})
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     return {"id": pid, "nombre": nombre, "modalidad": modalidad, "cupo": cupo, "empresa_id": empresa_id, "estado": estado}
 
 
@@ -308,19 +357,32 @@ def update_proyecto(pid: str, **fields) -> dict | None:
         return get_proyecto(pid)
     vals.append(pid)
     conn = pg_conn()
-    with conn.cursor() as cur:
-        cur.execute(f"UPDATE proyecto_residencia SET {', '.join(sets)} WHERE id=%s", vals)
-    conn.commit()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(f"UPDATE proyecto_residencia SET {', '.join(sets)} WHERE id=%s", vals)
+            if cur.rowcount:
+                _insert_outbox_event(cur, "proyecto.actualizado", "proyecto_residencia", pid, fields)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     return get_proyecto(pid)
 
 
 def delete_proyecto(pid: str) -> bool:
     conn = pg_conn()
-    with conn.cursor() as cur:
-        cur.execute("DELETE FROM proyecto_residencia WHERE id=%s", (pid,))
-        cur.execute("DELETE FROM identidad WHERE id=%s AND tipo='PROYECTO_RESIDENCIA'", (pid,))
-    conn.commit()
-    return True
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM proyecto_residencia WHERE id=%s", (pid,))
+            deleted = bool(cur.rowcount)
+            if deleted:
+                cur.execute("DELETE FROM identidad WHERE id=%s AND tipo='PROYECTO_RESIDENCIA'", (pid,))
+                _insert_outbox_event(cur, "proyecto.eliminado", "proyecto_residencia", pid, {})
+        conn.commit()
+        return deleted
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def cupo_disponible(pid: str) -> dict:
@@ -333,7 +395,7 @@ def cupo_disponible(pid: str) -> dict:
 
 
 # ---- asignaciones ----
-def list_asignaciones(estudiante_id: str | None = None, proyecto_id: str | None = None, estado: str | None = None) -> list[dict]:
+def list_asignaciones(estudiante_id: str | None = None, proyecto_id: str | None = None, estado: str | None = None, asesor_id: str | None = None) -> list[dict]:
     q = ("SELECT id, estudiante_id, proyecto_id, asesor_academico_id, asesor_empresa_id, estado, fecha_asignacion "
          "FROM asignacion WHERE TRUE")
     params: list = []
@@ -346,6 +408,9 @@ def list_asignaciones(estudiante_id: str | None = None, proyecto_id: str | None 
     if estado:
         q += " AND estado=%s"
         params.append(estado)
+    if asesor_id:
+        q += " AND (asesor_academico_id=%s OR asesor_empresa_id=%s)"
+        params.extend((asesor_id, asesor_id))
     q += " ORDER BY fecha_asignacion DESC"
     return fetch_all(q, params)
 
@@ -367,33 +432,43 @@ def create_asignacion(estudiante_id: str, proyecto_id: str, asesor_academico_id:
                 (estudiante_id, proyecto_id, asesor_academico_id, asesor_empresa_id),
             )
             aid = str(cur.fetchone()[0])
+            _insert_outbox_event(cur, "asignacion.creada", "asignacion", aid, {"estudiante_id": estudiante_id, "proyecto_id": proyecto_id})
         conn.commit()
     except Exception:
         conn.rollback()
         raise
-    create_outbox_event("asignacion.creada", "asignacion", aid, {"estudiante_id": estudiante_id, "proyecto_id": proyecto_id})
     return aid
 
 
 def update_asignacion_estado(aid: str, estado: str) -> dict | None:
     conn = pg_conn()
-    with conn.cursor() as cur:
-        cur.execute("UPDATE asignacion SET estado=%s WHERE id=%s", (estado, aid))
-    conn.commit()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE asignacion SET estado=%s WHERE id=%s", (estado, aid))
+            if cur.rowcount:
+                _insert_outbox_event(cur, "asignacion.actualizada", "asignacion", aid, {"estado": estado})
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     result = get_asignacion(aid)
-    if result is not None:
-        create_outbox_event("asignacion.actualizada", "asignacion", aid, {"estado": estado})
     return result
 
 
 def delete_asignacion(aid: str) -> bool:
     conn = pg_conn()
-    with conn.cursor() as cur:
-        cur.execute("DELETE FROM asignacion WHERE id=%s", (aid,))
-        cur.execute("DELETE FROM identidad WHERE id=%s AND tipo='ASIGNACION'", (aid,))
-    conn.commit()
-    create_outbox_event("asignacion.eliminada", "asignacion", aid, {})
-    return True
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM asignacion WHERE id=%s", (aid,))
+            deleted = bool(cur.rowcount)
+            if deleted:
+                cur.execute("DELETE FROM identidad WHERE id=%s AND tipo='ASIGNACION'", (aid,))
+                _insert_outbox_event(cur, "asignacion.eliminada", "asignacion", aid, {})
+        conn.commit()
+        return deleted
+    except Exception:
+        conn.rollback()
+        raise
 
 
 # ---- cuentas / sesiones ----
@@ -471,16 +546,25 @@ def digest_token_bytes(token: str) -> bytes:
 
 
 # ---- outbox ----
-def create_outbox_event(event_type: str, aggregate_type: str, aggregate_id: str, payload: dict) -> str:
+def _insert_outbox_event(cur, event_type: str, aggregate_type: str, aggregate_id: str, payload: dict) -> str:
     eid = new_uuid()
-    conn = pg_conn()
-    with conn.cursor() as cur:
-        cur.execute(
-            "INSERT INTO outbox_events (id, event_type, aggregate_type, aggregate_id, payload) VALUES (%s, %s, %s, %s, %s::jsonb)",
-            (eid, event_type, aggregate_type, aggregate_id, json.dumps(payload)),
-        )
-    conn.commit()
+    cur.execute(
+        "INSERT INTO outbox_events (id, event_type, aggregate_type, aggregate_id, payload) VALUES (%s, %s, %s, %s, %s::jsonb)",
+        (eid, event_type, aggregate_type, aggregate_id, json.dumps(payload)),
+    )
     return eid
+
+
+def create_outbox_event(event_type: str, aggregate_type: str, aggregate_id: str, payload: dict) -> str:
+    conn = pg_conn()
+    try:
+        with conn.cursor() as cur:
+            eid = _insert_outbox_event(cur, event_type, aggregate_type, aggregate_id, payload)
+        conn.commit()
+        return eid
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def list_outbox(status: str | None = None, limit: int = 100) -> list[dict]:

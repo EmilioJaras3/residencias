@@ -7,6 +7,7 @@ Uso:
     python scripts/bootstrap.py --check    # además ejecuta check_consistency.py
 
 Requiere Docker Compose con los tres servicios levantados y saludables.
+COMPOSE_PROJECT_NAME permite usar otra instancia con volúmenes y puertos propios.
 """
 
 from __future__ import annotations
@@ -21,16 +22,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPOSE = [
-    "docker",
-    "compose",
-    "--project-name",
-    "redresidencias-upch",
-    "--file",
-    "docker-compose.yml",
-    "--env-file",
-    ".env",
-]
 
 
 def run(args: list[str], *, stdin: str | None = None, capture: bool = True) -> str:
@@ -45,12 +36,22 @@ def run(args: list[str], *, stdin: str | None = None, capture: bool = True) -> s
     )
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip()
-        raise RuntimeError(f"Falló {' '.join(args)}:\n{detail}")
+        for key in ("POSTGRES_PASSWORD", "MONGO_PASSWORD", "NEO4J_PASSWORD"):
+            if secret := os.environ.get(key):
+                detail = detail.replace(secret, "[redactado]")
+        raise RuntimeError(f"Falló {Path(args[0]).name} (código {result.returncode}):\n{detail}")
     return result.stdout
 
 
 def compose(*args: str, stdin: str | None = None) -> str:
-    return run(COMPOSE + list(args), stdin=stdin)
+    project = os.environ.get("COMPOSE_PROJECT_NAME") or "redresidencias-upch"
+    return run(
+        [
+            "docker", "compose", "--project-name", project,
+            "--file", "docker-compose.yml", "--env-file", ".env", *args,
+        ],
+        stdin=stdin,
+    )
 
 
 def compose_cp(source: Path, service: str, destination: str) -> None:

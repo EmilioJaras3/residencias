@@ -76,10 +76,17 @@ class AssignmentStatePatch(BaseModel):
 
 
 class ReportIn(BaseModel):
-    id_reporte: str
-    periodo: str
+    id_reporte: str = Field(min_length=1)
+    periodo: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
     contenido: dict[str, Any] = Field(default_factory=dict)
     evaluaciones: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class ResponseUpdateIn(BaseModel):
+    id_reporte: str = Field(min_length=1)
+    id_evaluacion: str = Field(min_length=1)
+    codigo_criterio: str = Field(min_length=1)
+    valor: Any
 
 
 class EvaluationIn(BaseModel):
@@ -120,5 +127,5 @@ class HealthOut(BaseModel):
     postgres: bool
     mongo: bool
     neo4j: bool
-    pending_outbox: int
+    pending_outbox: int | None
 

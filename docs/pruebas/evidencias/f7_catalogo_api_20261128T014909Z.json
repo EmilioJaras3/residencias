@@ -1,0 +1,202 @@
+[
+  {
+    "code": "API-01",
+    "name": "health",
+    "method": "GET",
+    "path": "/api/health",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 137.96,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:07.310419+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/health",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-02",
+    "name": "listar estudiantes",
+    "method": "GET",
+    "path": "/api/students",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 11.4,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:07.520614+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/students",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-03",
+    "name": "listar proyectos",
+    "method": "GET",
+    "path": "/api/projects",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 32.91,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:07.629680+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/projects",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-04",
+    "name": "leer estudiante existente",
+    "method": "GET",
+    "path": "/api/students/10000000-0000-4000-8000-000000000201",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 11.32,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:07.717430+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/students/10000000-0000-4000-8000-000000000201",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-05",
+    "name": "recomendación",
+    "method": "GET",
+    "path": "/api/graph/recommendations/10000000-0000-4000-8000-000000000202",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 761.31,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:08.553303+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/graph/recommendations/10000000-0000-4000-8000-000000000202",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-06",
+    "name": "ruta de contacto",
+    "method": "GET",
+    "path": "/api/graph/contact-route?student_id=10000000-0000-4000-8000-000000000202&company_id=10000000-0000-4000-8000-000000000402",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 211.02,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:08.856095+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/graph/contact-route?student_id=10000000-0000-4000-8000-000000000202&company_id=10000000-0000-4000-8000-000000000402",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-07",
+    "name": "expediente",
+    "method": "GET",
+    "path": "/api/expedientes/10000000-0000-4000-8000-000000000701",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 22.56,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:08.972741+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/expedientes/10000000-0000-4000-8000-000000000701",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-08",
+    "name": "diff outbox",
+    "method": "GET",
+    "path": "/api/outbox/diff",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 62.83,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:09.127573+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "GET /api/outbox/diff",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-09",
+    "name": "run outbox",
+    "method": "POST",
+    "path": "/api/outbox/run",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 52.74,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:09.357282+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "POST /api/outbox/run",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  },
+  {
+    "code": "API-10",
+    "name": "reconcile",
+    "method": "POST",
+    "path": "/api/outbox/reconcile",
+    "status": 200,
+    "ok": true,
+    "elapsed_ms": 166.45,
+    "detail": "OK",
+    "provenance": {
+      "captured_at_utc": "2026-11-28T01:49:09.612690+00:00",
+      "commit": "f68b5d2ff91255f9e0c829e55b4131ac3095546f",
+      "python": "3.13.7",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "POST /api/outbox/reconcile",
+      "requests": 1,
+      "concurrency": 1,
+      "secrets_or_environment_values_recorded": false
+    }
+  }
+]

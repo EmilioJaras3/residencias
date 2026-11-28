@@ -23,6 +23,7 @@
       <Expedientes v-if="tab === 'Expedientes'" />
       <Recommendations v-if="tab === 'Recomendación'" />
       <Outbox v-if="tab === 'Outbox'" />
+      <Profile v-if="tab === 'Mi perfil' && user?.rol === 'ESTUDIANTE'" />
     </main>
   </div>
 </template>
@@ -36,11 +37,17 @@ import Assignments from "../components/Assignments.vue";
 import Expedientes from "../components/Expedientes.vue";
 import Recommendations from "../components/Recommendations.vue";
 import Outbox from "../components/Outbox.vue";
+import Profile from "../components/Profile.vue";
 import { Auth } from "../api";
 
-const tabs = ["Estudiantes", "Proyectos", "Asignaciones", "Expedientes", "Recomendación", "Outbox"];
-const tab = ref("Estudiantes");
 const user = ref<any>(JSON.parse(localStorage.getItem("user") || "null"));
+const roleTabs: Record<string, string[]> = {
+  COORDINACION: ["Estudiantes", "Proyectos", "Asignaciones", "Outbox"],
+  ASESOR: ["Asignaciones", "Expedientes"],
+  ESTUDIANTE: ["Asignaciones", "Expedientes", "Recomendación", "Mi perfil"],
+};
+const tabs = roleTabs[user.value?.rol] || [];
+const tab = ref(tabs[0]);
 const router = useRouter();
 
 function logout() {

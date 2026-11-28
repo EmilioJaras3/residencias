@@ -9,18 +9,34 @@ from backend.repositories.relational import list_estudiantes, get_estudiante, cr
 router = APIRouter(prefix="/api/students", tags=["students"])
 
 
+def _student_read_identity(user: dict) -> tuple[str, str | None, str | None]:
+    role = user.get("rol")
+    student_id = user.get("estudiante_id")
+    advisor_id = user.get("asesor_id")
+    if role == "ESTUDIANTE" and student_id:
+        return role, student_id, None
+    if role == "ASESOR" and advisor_id:
+        return role, None, advisor_id
+    if role == "COORDINACION":
+        return role, None, None
+    raise HTTPException(403, "forbidden")
+
+
 @router.get("")
 def list_students(carrera_id: str | None = None, estado: str | None = None, limit: int | None = None, offset: int = 0, user=Depends(get_current_user)):
-    return list_estudiantes(carrera_id, estado, limit, offset)
+    role, student_id, advisor_id = _student_read_identity(user)
+    return list_estudiantes(
+        carrera_id, estado, limit, offset,
+        rol=role, estudiante_id=student_id, asesor_id=advisor_id,
+    )
 
 
 @router.get("/{sid}")
 def get_student(sid: str, user=Depends(get_current_user)):
-    s = get_estudiante(sid)
+    role, student_id, advisor_id = _student_read_identity(user)
+    s = get_estudiante(sid, rol=role, estudiante_id=student_id, asesor_id=advisor_id)
     if s is None:
         raise HTTPException(404, "not found")
-    if user["rol"] == "ESTUDIANTE" and user["estudiante_id"] != sid:
-        raise HTTPException(403, "forbidden")
     return s
 
 

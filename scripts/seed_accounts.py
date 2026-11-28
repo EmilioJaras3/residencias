@@ -46,7 +46,6 @@ def main() -> int:
         created += 1
         print(f"  creada: {username} ({rol})")
     print(f"Cuentas creadas en esta ejecución: {created}")
-    print(f"Contraseña de demostración: {SEED_PASSWORD}")
     return 0
 
 

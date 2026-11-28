@@ -80,6 +80,7 @@ Las siguientes cuatro situaciones son **casos sintéticos**. Cada resultado es e
 - **Resultado esperado:** una respuesta muestra su identidad y asignación activa a **Seguimiento de manantiales** desde PostgreSQL; el reporte de Empresa Horizonte desde MongoDB; y **Monitoreo de cuencas** como proyecto sugerido junto con **Mateo Silva** como compañero afín por compartir SIG, desde Neo4j. Es una consulta, no una segunda asignación. La vista identifica cada fuente y comunica su estado por separado.
 - **Borde y regla:** si una fuente responde correctamente y confirma que no existe un dato, se presenta como **ausente confirmado**. Si no se pudo consultar esa fuente, se presenta como **no disponible**. No se interpreta un error como ausencia ni se reporta un perfil completo cuando alguna fuente está indisponible.
 - **Interacción de UI:** el perfil muestra cada sección y su fuente. Un dato ausente confirmado se presenta distinto de una fuente no disponible; los errores parciales no esconden las secciones que sí respondieron y ofrecen una acción de reintento.
+- **Contrato de entrega:** `GET /api/profile/me` compone el perfil del estudiante autenticado. La excepción aprobada para I-01 muestra únicamente el nombre y las competencias compartidas de compañeros activos; no permite consultar sus fichas, asignaciones ni expedientes. Cada fuente comunica disponibilidad de forma independiente.
 
 ## 7. Datos necesarios
 

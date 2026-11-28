@@ -4,54 +4,49 @@ on:
   push:
     branches: [f4-databases, main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   backend:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: redresidencias
-          POSTGRES_USER: redresidencias
-          POSTGRES_PASSWORD: redresidencias
-        ports: ["55433:5432"]
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      mongo:
-        image: mongo:8
-        ports: ["57018:27017"]
-      neo4j:
-        image: neo4j:2026.10.2
-        env:
-          NEO4J_AUTH: neo4j/redresidencias
-        ports: ["57688:7687"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Create an ephemeral Compose environment
+        run: |
+          python - <<'PY'
+          import secrets
+          from pathlib import Path
+          values = {
+              "POSTGRES_PASSWORD": secrets.token_urlsafe(24),
+              "MONGO_PASSWORD": secrets.token_urlsafe(24),
+              "NEO4J_PASSWORD": secrets.token_urlsafe(24),
+              "SEED_PASSWORD": secrets.token_urlsafe(24),
+              "COMPOSE_PROJECT_NAME": f"rr-ci-{secrets.token_hex(6)}",
+              "POSTGRES_PORT": "55433",
+              "MONGO_PORT": "57018",
+              "NEO4J_PORT": "57688",
+              "API_PORT": "8001",
+          }
+          Path(".env").write_text("".join(f"{key}={value}\n" for key, value in values.items()))
+          PY
       - run: pip install -r requirements-dev.txt
+      - name: Start the same Compose stack used by bootstrap
+        run: |
+          docker compose --env-file .env pull
+          docker compose --env-file .env up -d --wait
       - run: python scripts/bootstrap.py
-        env:
-          POSTGRES_PORT: "55433"
-          POSTGRES_PASSWORD: redresidencias
-          MONGO_PORT: "57018"
-          MONGO_PASSWORD: redresidencias
-          NEO4J_PORT: "57688"
-          NEO4J_PASSWORD: redresidencias
-          SEED_PASSWORD: RedResidencias2026!
-      - run: python -m pytest database backend/tests -q
-        env:
-          POSTGRES_PORT: "55433"
-          POSTGRES_PASSWORD: redresidencias
-          MONGO_PORT: "57018"
-          MONGO_PASSWORD: redresidencias
-          NEO4J_PORT: "57688"
-          NEO4J_PASSWORD: redresidencias
+      - name: Seed test accounts
+        run: python scripts/seed_accounts.py
+      - name: Unit tests
+        run: python -m pytest tests/unit -q
+      - name: Database integration tests
+        run: python -m pytest database tests/integration -q
+      - name: Stop ephemeral Compose stack
+        if: always()
+        run: docker compose --env-file .env down -v
 
   frontend:
     runs-on: ubuntu-latest
@@ -60,4 +55,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - run: node --test frontend/tests/api.test.mjs
       - run: cd frontend && npm ci && npm run build

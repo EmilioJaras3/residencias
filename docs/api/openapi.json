@@ -1019,6 +1019,25 @@
         }
       }
     },
+    "/api/profile/me": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Get My Profile",
+        "operationId": "get_my_profile_api_profile_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/assignments": {
       "get": {
         "tags": [
@@ -1425,9 +1444,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true,
-                "title": "Body"
+                "$ref": "#/components/schemas/ResponseUpdateIn"
               }
             }
           }
@@ -1918,7 +1935,14 @@
             "title": "Neo4J"
           },
           "pending_outbox": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Pending Outbox"
           }
         },
@@ -2083,10 +2107,12 @@
         "properties": {
           "id_reporte": {
             "type": "string",
+            "minLength": 1,
             "title": "Id Reporte"
           },
           "periodo": {
             "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
             "title": "Periodo"
           },
           "contenido": {
@@ -2109,6 +2135,36 @@
           "periodo"
         ],
         "title": "ReportIn"
+      },
+      "ResponseUpdateIn": {
+        "properties": {
+          "id_reporte": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id Reporte"
+          },
+          "id_evaluacion": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id Evaluacion"
+          },
+          "codigo_criterio": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Codigo Criterio"
+          },
+          "valor": {
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_reporte",
+          "id_evaluacion",
+          "codigo_criterio",
+          "valor"
+        ],
+        "title": "ResponseUpdateIn"
       },
       "StudentIn": {
         "properties": {

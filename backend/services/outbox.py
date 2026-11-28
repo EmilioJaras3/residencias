@@ -1,56 +1,73 @@
 from __future__ import annotations
 
-import json
-
-from backend.db import mongo_db, neo4j_driver
+from backend.db import pg_conn
 from backend.repositories import document as doc_repo
 from backend.repositories import graph as graph_repo
 from backend.repositories import relational as rel_repo
 
 
 def run_dispatcher(limit: int = 100) -> dict:
-    events = rel_repo.list_outbox("pending", limit)
     processed = 0
     failed = 0
-    for ev in events:
-        eid = ev["id"]
-        # mark processing
-        conn = None
-        import psycopg
-        from backend.db import pg_conn
-
+    considered = 0
+    # A row lock is held through the bounded, idempotent projection. If the
+    # process exits, PostgreSQL releases it and the same row is claimable again.
+    for _ in range(max(0, min(limit, 100))):
         conn = pg_conn()
-        with conn.cursor() as cur:
-            cur.execute(
-                "UPDATE outbox_events SET status='processing', attempts=attempts+1 WHERE id=%s",
-                (eid,),
-            )
-        conn.commit()
+        ev = None
         try:
-            _apply_event(ev)
             with conn.cursor() as cur:
                 cur.execute(
-                    "UPDATE outbox_events SET status='processed', processed_at=now(), last_error=NULL WHERE id=%s",
-                    (eid,),
+                    "SELECT id, event_type, aggregate_type, aggregate_id, payload, attempts "
+                    "FROM outbox_events "
+                    "WHERE status IN ('pending', 'processing') AND available_at <= now() "
+                    "AND attempts < 5 ORDER BY available_at, created_at "
+                    "LIMIT 1 FOR UPDATE SKIP LOCKED"
+                )
+                row = cur.fetchone()
+                if row is None:
+                    conn.rollback()
+                    break
+                ev = dict(zip((column.name for column in cur.description), row))
+                considered += 1
+                _apply_event(ev)
+                cur.execute(
+                    "UPDATE outbox_events SET status='processed', attempts=attempts+1, "
+                    "processed_at=now(), last_error=NULL WHERE id=%s",
+                    (ev["id"],),
                 )
             conn.commit()
             processed += 1
         except Exception as exc:  # noqa: BLE001
-            with conn.cursor() as cur:
-                cur.execute(
-                    "UPDATE outbox_events SET status='pending', last_error=%s WHERE id=%s",
-                    (str(exc)[:500], eid),
-                )
-            conn.commit()
+            conn.rollback()
+            try:
+                # Do not persist driver/server text: SQLSTATE or exception class
+                # is enough to diagnose without leaking connection details.
+                error_code = getattr(exc, "sqlstate", None) or type(exc).__name__
+                if ev is not None:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "UPDATE outbox_events SET attempts=attempts+1, "
+                            "status=CASE WHEN attempts+1 >= 5 THEN 'failed' ELSE 'pending' END, "
+                            "available_at=now() + CASE attempts WHEN 0 THEN interval '1 second' "
+                            "WHEN 1 THEN interval '2 seconds' WHEN 2 THEN interval '4 seconds' "
+                            "ELSE interval '8 seconds' END, last_error=%s WHERE id=%s "
+                            "AND status IN ('pending', 'processing')",
+                            (f"projection_error:{error_code}", ev["id"]),
+                        )
+                    conn.commit()
+            except Exception:
+                conn.rollback()
             failed += 1
-    return {"processed": processed, "failed": failed, "considered": len(events)}
+    return {"processed": processed, "failed": failed, "considered": considered}
 
 
 def _apply_event(ev: dict) -> None:
     et = ev["event_type"]
-    payload = json.loads(ev["payload"]) if isinstance(ev["payload"], str) else ev["payload"]
+    # PostgreSQL returns UUID objects; the projection keys are stored as strings.
+    aggregate_id = str(ev["aggregate_id"])
     if et.startswith("proyecto."):
-        pid = ev["aggregate_id"]
+        pid = aggregate_id
         if et == "proyecto.eliminado":
             graph_repo.delete_entity_node(pid)
             return
@@ -61,7 +78,7 @@ def _apply_event(ev: dict) -> None:
         graph_repo.create_entity_node(proj["empresa_id"], "empresa")
         graph_repo.sync_ofrece_proyecto(proj["empresa_id"], pid, True)
     elif et == "asignacion.creada":
-        aid = ev["aggregate_id"]
+        aid = aggregate_id
         doc_repo.create_expediente(aid)
     elif et == "asignacion.eliminada":
         pass
@@ -92,6 +109,8 @@ def diff() -> dict:
     mongo_available = True
     try:
         mongo_assignments = doc_repo.all_expediente_pg_ids()
+        refs = doc_repo.all_rubrica_refs()
+        expedientes = doc_repo.list_expedientes()
     except Exception:  # noqa: BLE001
         mongo_available = False
         mongo_assignments = set()
@@ -101,8 +120,7 @@ def diff() -> dict:
         for aid in mongo_assignments - pg_assignments:
             extra.append({"source": "mongo", "entity": "expediente", "id": aid, "issue": "expediente huérfano"})
         # Mongo rubrica refs validity
-        refs = doc_repo.all_rubrica_refs()
-        for doc in doc_repo.list_expedientes():
+        for doc in expedientes:
             for rep in doc.get("reportes", []):
                 for eva in rep.get("evaluaciones", []):
                     ref = eva.get("rubrica_ref", {})
@@ -118,44 +136,35 @@ def diff() -> dict:
 def reconcile() -> dict:
     d = diff()
     repaired = 0
-    # Neo4j missing edges
+    # Repair only engines that were successfully inspected. Unavailable motors
+    # remain explicit in diff_after rather than being treated as empty.
     pg_ofertas = {(p["empresa_id"], p["id"]) for p in rel_repo.list_proyectos()}
-    try:
-        neo_ofertas = graph_repo.all_ofertas()
-    except Exception:  # noqa: BLE001
-        neo_ofertas = set()
-    for company, project in pg_ofertas - neo_ofertas:
-        proj = rel_repo.get_proyecto(project)
-        if proj:
-            for attempt in range(5):
-                try:
+    unavailable = [name for name in ("mongo", "neo4j") if not d.get(f"{name}_available", True)]
+    if "neo4j" not in unavailable:
+        try:
+            neo_ofertas = graph_repo.all_ofertas()
+            for company, project in pg_ofertas - neo_ofertas:
+                proj = rel_repo.get_proyecto(project)
+                if proj:
                     graph_repo.create_entity_node(project, "proyecto_residencia")
                     graph_repo.create_entity_node(company, "empresa")
                     graph_repo.sync_ofrece_proyecto(company, project, True)
                     repaired += 1
-                    break
-                except Exception:  # noqa: BLE001
-                    import time
-                    time.sleep(2 ** attempt)
-    # Neo4j extra edges
-    for company, project in neo_ofertas - pg_ofertas:
-        graph_repo.sync_ofrece_proyecto(company, project, False)
-        repaired += 1
+            for company, project in neo_ofertas - pg_ofertas:
+                graph_repo.sync_ofrece_proyecto(company, project, False)
+                repaired += 1
+        except Exception:  # noqa: BLE001
+            unavailable.append("neo4j")
     # Mongo missing expedientes
     pg_assignments = {a["id"] for a in rel_repo.list_asignaciones()}
-    try:
-        mongo_assignments = doc_repo.all_expediente_pg_ids()
-    except Exception:  # noqa: BLE001
-        mongo_assignments = set()
-    for aid in pg_assignments - mongo_assignments:
-        doc_repo.create_expediente(aid)
-        repaired += 1
-    # Mongo extra expedientes
-    for aid in mongo_assignments - pg_assignments:
-        from backend.db import mongo_db
-
-        mongo_db().expediente.delete_many({"pg_id": aid})
-        repaired += 1
-    return {"repaired": repaired, "diff_after": diff()}
+    if "mongo" not in unavailable:
+        try:
+            mongo_assignments = doc_repo.all_expediente_pg_ids()
+            for aid in pg_assignments - mongo_assignments:
+                doc_repo.create_expediente(aid)
+                repaired += 1
+        except Exception:  # noqa: BLE001
+            unavailable.append("mongo")
+    return {"repaired": repaired, "diff_after": diff(), "unavailable": sorted(set(unavailable))}
 
 

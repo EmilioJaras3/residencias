@@ -11,9 +11,10 @@ os.environ.setdefault("PYTHONUTF8", "1")
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.config import SEED_PASSWORD
 from backend.main import app
 
-PASSWORD = "RedResidencias2026!"
+PASSWORD = SEED_PASSWORD
 
 
 @pytest.fixture
@@ -39,3 +40,10 @@ def student_client():
         c.headers.update({"X-CSRF-Token": r.json()["csrf_token"]})
         yield c
 
+
+@pytest.fixture
+def advisor_client(client):
+    r = client.post("/api/auth/login", json={"username": "asesora@redresidencias.upch", "password": PASSWORD})
+    assert r.status_code == 200
+    client.headers.update({"X-CSRF-Token": r.json()["csrf_token"]})
+    return client
